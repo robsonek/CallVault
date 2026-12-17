@@ -12,12 +12,15 @@ import com.baba.callvault.data.settings.FreezeGate
 import com.baba.callvault.data.settings.FrozenConsumer
 import android.content.Context
 import androidx.work.BackoffPolicy
+import androidx.work.Constraints
 import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.baba.callvault.data.UserWrites
+import com.baba.callvault.data.settings.OpenRouterSettings
 import com.baba.callvault.system.diagnostics.CallEndLog
 import com.baba.callvault.transcription.DeleteStamps
 import com.baba.callvault.transcription.EngineRuns
@@ -135,9 +138,10 @@ object SummaryScheduler {
      * Queues a summary of [displayName] with the sequence given (absent = 0, r3 R3-2). App code asks through [requestNow] or
      * [fromScreen], which read it; tests and older callers pass none.
      *
-     * No network constraint — everything happens on the device — and no charging constraint either:
+     * No network constraint on the phone — everything happens on the device — and no charging constraint either:
      * this is something the user asked for and is waiting on, so making it wait for a charger would
-     * be answering a request with a condition they never agreed to.
+     * be answering a request with a condition they never agreed to. With OpenRouter ([SummaryRouting.cloudHost]) it waits for
+     * an unmetered network, or any network when the user allowed mobile data for summaries.
      */
     fun runNow(
         context: Context,
@@ -206,6 +210,13 @@ object SummaryScheduler {
                     .forEach(::addTag)
             }
             .setBackoffCriteria(BackoffPolicy.LINEAR, BACKOFF_SECONDS, TimeUnit.SECONDS)
+            .apply {
+                // Off the main thread (every caller is): the check reads the key through the Keystore.
+                if (SummaryRouting.cloudHost(context) != null) {
+                    val network = if (OpenRouterSettings(context).summaryMobileData) NetworkType.CONNECTED else NetworkType.UNMETERED
+                    setConstraints(Constraints(requiredNetworkType = network))
+                }
+            }
             .build()
 
         // KEEP: a second tap on a recording already waiting or running adds nothing; a finished one is replaced by the new request.

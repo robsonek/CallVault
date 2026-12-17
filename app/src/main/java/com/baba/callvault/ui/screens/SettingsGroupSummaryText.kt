@@ -23,8 +23,7 @@ import com.baba.callvault.transcription.model.TranscriptionModel
 import com.baba.callvault.integrations.adb.AdbShell
 import com.baba.callvault.integrations.adb.KeepPaired
 import com.baba.callvault.integrations.scrcpy.ScrcpyAudioCodec
-import com.baba.callvault.summary.SummaryModel
-import com.baba.callvault.transcription.model.ModelRepository
+import com.baba.callvault.summary.SummaryRouting
 import com.baba.callvault.ui.common.TranscriptionLabels
 import com.baba.callvault.ui.viewmodels.SettingsActions
 import com.baba.callvault.transcription.cloud.TranscriptionService
@@ -79,7 +78,7 @@ internal fun groupSummaryText(
         val service = remember(updateTrigger) { preferences.getTranscriptionService() }
         val mode = remember(updateTrigger) { preferences.getTranscriptionMode() }
         val installed = remember(updateTrigger, expanded) {
-            ModelRepository.isInstalled(context, SummaryModel.DEFAULT)
+            SummaryRouting.isReady(context)
         }
         joinSummary(
             listOf(

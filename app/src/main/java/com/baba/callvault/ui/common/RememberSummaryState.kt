@@ -22,12 +22,12 @@ import com.baba.callvault.summary.CallSummary
 import com.baba.callvault.summary.SummaryModel
 import com.baba.callvault.summary.SummaryBlocker
 import com.baba.callvault.summary.SummaryQueue
+import com.baba.callvault.summary.SummaryRouting
 import com.baba.callvault.summary.SummaryScheduler
 import com.baba.callvault.summary.SummaryWorker
 import com.baba.callvault.transcription.HeavyModelPermit
 import com.baba.callvault.transcription.TranscriptionControl
 import com.baba.callvault.transcription.model.ModelDownloadWorker
-import com.baba.callvault.transcription.model.ModelRepository
 import com.baba.callvault.transcription.model.ModelTransferWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -178,8 +178,9 @@ private suspend fun cardStateFor(
         info?.state == WorkInfo.State.FAILED && !isRetryableEnd(info) -> SummaryCardState.Failed
 
         else -> {
+            // OpenRouter set up counts as installed: a cloud summary needs no download.
             val installed = withContext(Dispatchers.IO) {
-                ModelRepository.isInstalled(context, SummaryModel.DEFAULT)
+                SummaryRouting.isReady(context)
             }
             val blocker = SummaryQueue.blockerFor(context, displayName, installed)
             if (blocker == null) SummaryCardState.Offered else SummaryCardState.Blocked(blocker)

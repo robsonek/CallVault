@@ -78,7 +78,9 @@ class SummaryRunner(
     private val context: Context,
     private val host: SummaryModelHost = SummaryModelHost.default(context),
     /** Whether the run that just ended was stopped rather than finished. Injected for tests; null reads the run's token. */
-    private val wasAborted: (() -> Boolean)? = null
+    private val wasAborted: (() -> Boolean)? = null,
+    /** How many characters one chunk holds: the phone's small window by default, [SummaryRouting.CLOUD_CHUNK_CHARS] in the cloud. */
+    private val chunkChars: Int = SummaryChunking.DEFAULT_MAX_CHARS,
 ) {
 
     /** How the last [run] was interrupted, if it was: the worker maps it to its result (G10 §2.0 site table). */
@@ -137,9 +139,11 @@ class SummaryRunner(
         outcome = null
         // One token per summary run (G10 §2.0): it owns the run's stop, and a recording delete or a summary Stop reaches
         // it by name and kind. Registered for the whole run, the store included, and unregistered on every exit.
+        // A cloud run drives no native engine, so its interrupt is mirrored to none (llama.cpp's flag belongs to the phone's run).
+        val engine = if (host is CloudSummaryHost) com.baba.callvault.transcription.RunEngine.CLOUD else com.baba.callvault.transcription.RunEngine.LLAMA
         val token = com.baba.callvault.transcription.RunToken(
             com.baba.callvault.transcription.RunKind.SUMMARY, displayName,
-            com.baba.callvault.transcription.RunEngine.LLAMA, workId, requestSeq = requestSeq,
+            engine, workId, requestSeq = requestSeq,
         )
         com.baba.callvault.transcription.EngineRuns.register(token)
         try {
@@ -172,7 +176,7 @@ class SummaryRunner(
             return null
         }
 
-        val chunks = SummaryChunking.chunk(segments)
+        val chunks = SummaryChunking.chunk(segments, chunkChars)
         onProgress(0, chunks.size)
 
         val summary = host.run(modelPath) { session ->

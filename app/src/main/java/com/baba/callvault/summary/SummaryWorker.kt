@@ -35,6 +35,7 @@ import com.baba.callvault.transcription.TranscriptionKick
 import com.baba.callvault.transcription.TranscriptionProgress
 import com.baba.callvault.transcription.YieldReason
 import com.baba.callvault.transcription.YieldTicker
+import com.baba.callvault.transcription.cloud.CloudError
 import com.baba.callvault.transcription.model.ModelRepository
 import com.baba.callvault.utils.AppLogger
 import com.baba.callvault.utils.runCatchingSuspend
@@ -67,10 +68,13 @@ import java.util.Locale
  * |---|---|
  * | the recording is gone (no catalog row, no forwarding, no transcript) | `failure(recording-gone)` + line |
  * | the request carries the UNREAD flag, or a `(name, SUMMARY)` stamp is newer than its `requestSeq` | `failure(no-summary)` with its reason + line; nothing loaded |
- * | the model is not installed | `failure(model-missing)`: terminal; the card shows the download blocker |
+ * | the model is not installed (on the phone only) | `failure(model-missing)`: terminal; the card shows the download blocker |
  * | a call ([RunYield]) | retry, a YIELD deferral; kicked on call end |
- * | the heavy-model permit is held by anyone | retry, a PERMIT deferral; kicked on the permit's release |
+ * | the heavy-model permit is held by anyone (on the phone only) | retry, a PERMIT deferral; kicked on the permit's release |
  * | all clear | `setForeground`, run with a SUMMARY token |
+ *
+ * With OpenRouter set up ([SummaryRouting.cloudHost]) nothing runs on this phone's cores, so neither the downloaded model nor the
+ * permit is asked for. A cloud refusal ends as `failure(no-summary)`, never a retry: each try is a paid request ([resultFor]).
  *
  * A deferral is committed ([TranscriptionDeferrals.recordSummary]) before retry() is returned, so the kick guard can
  * prove "every retry was a deferral" (§3.9). How the run's token ends decides the result ([resultFor]).
@@ -90,7 +94,8 @@ class SummaryWorker(
 
     /** What the checks before the notification decided. */
     private sealed interface Preflight {
-        data class Go(val displayName: String, val modelPath: String, val language: String) : Preflight
+        /** [cloud] is the OpenRouter host when the summary is written there ([modelPath] is then empty), else null. */
+        data class Go(val displayName: String, val modelPath: String, val language: String, val cloud: CloudSummaryHost? = null) : Preflight
         data class Done(val result: Result) : Preflight
         data class Defer(val cause: TranscriptionDeferrals.Cause) : Preflight
     }
@@ -123,8 +128,11 @@ class SummaryWorker(
         runCatchingSuspend { setForeground(getForegroundInfo()) }
             .onFailure { AppLogger.w(TAG, "Could not run summarisation in the foreground: ${it.javaClass.simpleName}") }
 
-        val runner = runnerFactory(applicationContext)
-        val summary = summarise(go.displayName, model, go.modelPath, go.language, requestSeq, watch, runner)
+        // In the cloud, the same runner with bigger chunks, and the summary stored as written by the cloud model (SummaryRouting.engineId).
+        val runner = go.cloud?.let { SummaryRunner(applicationContext, it, chunkChars = SummaryRouting.CLOUD_CHUNK_CHARS) }
+            ?: runnerFactory(applicationContext)
+        val modelId = go.cloud?.engineId ?: model.id
+        val summary = summarise(go.displayName, modelId, go.modelPath, go.language, requestSeq, watch, runner)
         val result = resultFor(go.displayName, summary != null, runner, requestSeq)
         // Always on, counts and codes only: how it ended (kept without the template counts when D11 is reverted).
         val outcomeWord: Arg = runner.outcome.let { if (it == null) LibraryWords.word(LibraryLines.SUMMARY_WORD_NONE) else Arg.code(it) }
@@ -170,7 +178,9 @@ class SummaryWorker(
             DeleteStamps.Unread -> return Preflight.Defer(TranscriptionDeferrals.Cause.STORE_UNREAD)
             DeleteStamps.None -> Unit
         }
-        val modelPath = modelPathOf(applicationContext, model) ?: run {
+        // OpenRouter, when chosen, agreed to and keyed: no model to load, so no download to wait for and no permit to take.
+        val cloud = cloudHostOf(applicationContext)
+        val modelPath = if (cloud != null) "" else modelPathOf(applicationContext, model) ?: run {
             // Terminal (#261): a retry with no cap held this request, and on the old shared chain every later one. The card
             // shows the download blocker; Summarise again once it is installed.
             CallEndLog.record(applicationContext, SafeLine.of(LibraryLines.SUMMARY_NOT_RUN_MODEL_MISSING))
@@ -182,7 +192,7 @@ class SummaryWorker(
             return Preflight.Defer(TranscriptionDeferrals.Cause.YIELD)
         }
         // Anyone: a transcription on the same cores, a clip, or another summary. Released, the permit kicks this one.
-        if (HeavyModelPermit.isHeld) {
+        if (cloud == null && HeavyModelPermit.isHeld) {
             afterPermitCheck()
             AppLogger.i(TAG, "The heavy-model permit is held; deferring the summary")
             return Preflight.Defer(TranscriptionDeferrals.Cause.PERMIT)
@@ -191,7 +201,7 @@ class SummaryWorker(
         // a throw out of doWork that skips the clean-up (review G10-D r1, kotlin L2).
         val language = runCatchingSuspend { languageFor(displayName) }.getOrNull()
             ?: return Preflight.Defer(TranscriptionDeferrals.Cause.STORE_UNREAD)
-        return Preflight.Go(displayName, modelPath, language)
+        return Preflight.Go(displayName, modelPath, language, cloud)
     }
 
     /** Whether [name] has a transcript row; null when the store cannot be read. Never creates the database. */
@@ -227,7 +237,7 @@ class SummaryWorker(
 
     private suspend fun summarise(
         displayName: String,
-        model: SummaryModel,
+        modelId: String,
         modelPath: String,
         language: String,
         requestSeq: Long,
@@ -236,7 +246,7 @@ class SummaryWorker(
     ): CallSummary? = kotlinx.coroutines.coroutineScope {
         AppLogger.i(TAG, "Summarising in $language")
 
-        AppLogger.i(TAG, "Summarising one recording with ${model.id}")
+        AppLogger.i(TAG, "Summarising one recording with $modelId")
 
         // Chunks are the only place the runner can report from, and a chunk is about a minute. The
         // gap between them is far too long to leave a bar still, so the same asymptotic prediction
@@ -289,7 +299,7 @@ class SummaryWorker(
             runCatchingSuspend {
                 runner.run(
                     displayName = displayName,
-                    modelId = model.id,
+                    modelId = modelId,
                     modelPath = modelPath,
                     language = language,
                     now = System.currentTimeMillis(),
@@ -301,7 +311,12 @@ class SummaryWorker(
                         totalChunks = total
                     }
                 )
-            }.onFailure { AppLogger.w(TAG, "Summarising failed: ${it.javaClass.simpleName}") }.getOrNull()
+            }.onFailure {
+                // A cloud refusal (bad key, a model OpenRouter no longer has, no network) ends here, by its kind and status only:
+                // nothing stored, no outcome, so resultFor ends it as failure(no-summary), never a retry.
+                val what = if (it is CloudError) "OpenRouter ${it.kind}${it.httpStatus?.let { s -> " (HTTP $s)" }.orEmpty()}" else it.javaClass.simpleName
+                AppLogger.w(TAG, "Summarising failed: $what")
+            }.getOrNull()
         } finally {
             ticker.cancel()
         }
@@ -320,6 +335,7 @@ class SummaryWorker(
      * | the store failed after the generation | retry on the back-off only (STORE_WRITE_FAILED, no kick); at [MAX_STORE_FAILURES] for the recording, `failure(no-summary)`, reason "store unreadable" |
      * | a newer stamp at the store | `failure(no-summary)`, reason "deleted after request" |
      * | none, nothing parsed | `failure(no-summary)`, which fails only this recording |
+     * | none, a [CloudError] thrown out of the run (no outcome) | `failure(no-summary)`: the card shows Failed; never a retry, each try is a paid request |
      */
     private suspend fun resultFor(displayName: String, stored: Boolean, runner: SummaryRunner, requestSeq: Long): Result? {
         if (stored) {
@@ -343,6 +359,7 @@ class SummaryWorker(
                     CallEndLog.record(applicationContext, SafeLine.of(LibraryLines.SUMMARY_NOT_STORED_NOT_RETRIED))
                     noSummary(REASON_STORE_UNREADABLE)
                 } else null
+            // Nothing parsed, or a cloud refusal (a CloudError leaves no outcome): terminal for this recording, never a retry.
             else -> Result.failure(workDataOf(KEY_ERROR to ERROR_NO_SUMMARY))
         }
     }
@@ -440,6 +457,10 @@ class SummaryWorker(
         @VisibleForTesting
         internal var runnerFactory: (Context) -> SummaryRunner = { SummaryRunner(it) }
 
+        /** The OpenRouter host, or null for the phone's model. */
+        @VisibleForTesting
+        internal var cloudHostOf: (Context) -> CloudSummaryHost? = SummaryRouting::cloudHost
+
         /** Runs between the permit check and the deferral, so a test can free the permit in that window. */
         @VisibleForTesting
         internal var afterPermitCheck: () -> Unit = {}
@@ -452,6 +473,7 @@ class SummaryWorker(
         internal fun resetForTest() {
             modelPathOf = { c, m -> ModelRepository.pathFor(c, m)?.absolutePath }
             runnerFactory = { SummaryRunner(it) }
+            cloudHostOf = SummaryRouting::cloudHost
             foregroundHook = {}
             afterPermitCheck = {}
         }

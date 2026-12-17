@@ -137,6 +137,7 @@ internal object SummaryTestKit {
     fun reset(context: Context) {
         SummaryWorker.resetForTest()
         SummaryRunner.resetForTest()
+        SummaryRouting.resetForTest()
         SummaryScheduler.resetForTest()
         SummaryStoreFailures.clearForTest(context)
         TranscriptionKick.uninstallForTest()
