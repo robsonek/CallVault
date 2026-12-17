@@ -9,16 +9,20 @@
 package com.baba.callvault.summary
 
 import android.content.Context
+import android.os.PowerManager
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.ListenableWorker
 import androidx.work.workDataOf
 import com.baba.callvault.data.settings.OpenRouterSettings
 import com.baba.callvault.data.transcripts.db.TranscriptDatabase
+import com.baba.callvault.services.recording.CallActivity.AudioModeRead
+import com.baba.callvault.services.recording.CallActivity.CallSignals
 import com.baba.callvault.testing.IsolatedDbRule
 import com.baba.callvault.transcription.HeavyModelPermit
 import com.baba.callvault.transcription.RunEngine
 import com.baba.callvault.transcription.RunKind
 import com.baba.callvault.transcription.RunToken
+import com.baba.callvault.transcription.RunYield
 import com.baba.callvault.transcription.TranscriptionDeferrals
 import com.baba.callvault.transcription.cloud.HttpPoster
 import com.baba.callvault.transcription.cloud.HttpReply
@@ -51,11 +55,12 @@ class SummaryWorkerCloudTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private var foregrounds = 0
 
-    private class Chat(private val answer: () -> HttpReply) : HttpPoster {
+    /** Answers with [answer], given the 1-based number of this request. */
+    private class Chat(private val answer: (Int) -> HttpReply) : HttpPoster {
         var posts = 0
         override fun post(url: String, headers: Map<String, String>, body: ByteArray): HttpReply {
             posts++
-            return answer()
+            return answer(posts)
         }
     }
 
@@ -110,6 +115,39 @@ class SummaryWorkerCloudTest {
     }
 
     @Test
+    fun `a call that starts during a cloud run does not stop it, and each pass is sent once`() = runBlocking {
+        // Two parts and a merge. The call starts while the first part is in flight, and the run's ticker looks every few ms.
+        SummaryTestKit.giveTranscript(context, CALL, List(7) { "x".repeat(10_000) })
+        SummaryWorker.pollMs = 5L
+        val chat = Chat {
+            RunYield.reader = { _, _ -> inACall() }
+            if (it == 1) Thread.sleep(CALL_WINDOW_MS)
+            ok(SummaryTestKit.json("Kept through the call", listOf("Plumbing")))
+        }
+        useCloud(chat)
+        val worker = SummaryTestKit.worker(context, CALL)
+
+        val result = worker.doWork()
+
+        assertEquals(ListenableWorker.Result.success(), result)
+        assertEquals("one request per pass: two parts and a merge", 3, chat.posts)
+        assertNull("a cloud run was deferred for the call", TranscriptionDeferrals.summaryLastCause(context, worker.id))
+        assertEquals("Kept through the call", CallSummary.parse(TranscriptDatabase.get(context).summaryDao().summary(CALL)!!.document)?.intent)
+    }
+
+    @Test
+    fun `a call before a cloud run still defers it, before anything is sent`() = runBlocking {
+        RunYield.reader = { _, _ -> inACall() }
+        val chat = Chat { ok(SummaryTestKit.json("never")) }
+        useCloud(chat)
+        val worker = SummaryTestKit.worker(context, CALL)
+
+        assertEquals(ListenableWorker.Result.retry(), worker.doWork())
+        assertEquals(0, chat.posts)
+        assertEquals(TranscriptionDeferrals.Cause.YIELD, TranscriptionDeferrals.summaryLastCause(context, worker.id))
+    }
+
+    @Test
     fun `a refused key fails the card and is never retried`() = runBlocking {
         assertFailsOnce(Chat { HttpReply(401, "", errorBody = """{"error":{"message":"No auth credentials found"}}""") })
     }
@@ -145,6 +183,15 @@ class SummaryWorkerCloudTest {
         const val CALL = "call.ogg"
         const val MODEL = "anthropic/claude-haiku-5.5"
         const val KEY = "sk-or-v1-test-key-0123456789"
+
+        /** Long enough for many ticks at a 5 ms poll; the phone's ticker would yield within the first few. */
+        const val CALL_WINDOW_MS = 300L
+
+        /** A phone call in progress, as the yield watch reads it. */
+        fun inACall() = RunYield.Reading(
+            CallSignals(true, false, AudioModeRead.NOT_NORMAL, false, false, false, false),
+            PowerManager.THERMAL_STATUS_NONE, false, true, 1, 0L,
+        )
 
         fun ok(content: String) = HttpReply(
             200,

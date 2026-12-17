@@ -54,7 +54,9 @@ class CloudSummaryHost(
         if (!CloudTranscriptionClient.isPlausibleKey(key)) {
             throw CloudError(CloudError.Kind.BAD_KEY, "The $SERVICE key has characters a key cannot contain. Paste it again.")
         }
-        val body = CloudSummaryRequest.body(model, prompt, maxTokens, withTags = grammar == SummaryGrammar.JSON_WITH_TAGS)
+        val body = CloudSummaryRequest.body(
+            model, prompt, maxOf(maxTokens, CloudSummaryRequest.CLOUD_MIN_TOKENS), withTags = grammar == SummaryGrammar.JSON_WITH_TAGS,
+        )
         val reply = try {
             http.post(
                 CloudSummaryRequest.CHAT_URL,

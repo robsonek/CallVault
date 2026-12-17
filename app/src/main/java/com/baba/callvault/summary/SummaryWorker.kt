@@ -74,7 +74,8 @@ import java.util.Locale
  * | all clear | `setForeground`, run with a SUMMARY token |
  *
  * With OpenRouter set up ([SummaryRouting.cloudHost]) nothing runs on this phone's cores, so neither the downloaded model nor the
- * permit is asked for. A cloud refusal ends as `failure(no-summary)`, never a retry: each try is a paid request ([resultFor]).
+ * permit is asked for, and a call that starts mid-run does not stop it (a call before it still defers it). A cloud refusal ends as
+ * `failure(no-summary)`, never a retry: each try is a paid request ([resultFor]).
  *
  * A deferral is committed ([TranscriptionDeferrals.recordSummary]) before retry() is returned, so the kick guard can
  * prove "every retry was a deferral" (§3.9). How the run's token ends decides the result ([resultFor]).
@@ -132,7 +133,7 @@ class SummaryWorker(
         val runner = go.cloud?.let { SummaryRunner(applicationContext, it, chunkChars = SummaryRouting.CLOUD_CHUNK_CHARS) }
             ?: runnerFactory(applicationContext)
         val modelId = go.cloud?.engineId ?: model.id
-        val summary = summarise(go.displayName, modelId, go.modelPath, go.language, requestSeq, watch, runner)
+        val summary = summarise(go.displayName, modelId, go.modelPath, go.language, requestSeq, watch, runner, isCloud = go.cloud != null)
         val result = resultFor(go.displayName, summary != null, runner, requestSeq)
         // Always on, counts and codes only: how it ended (kept without the template counts when D11 is reverted).
         val outcomeWord: Arg = runner.outcome.let { if (it == null) LibraryWords.word(LibraryLines.SUMMARY_WORD_NONE) else Arg.code(it) }
@@ -243,6 +244,8 @@ class SummaryWorker(
         requestSeq: Long,
         watch: RunYield.Watch,
         runner: SummaryRunner,
+        /** A cloud run uses none of the phone's cores, so a call does not stop it: stopping would only pay for every pass again. */
+        isCloud: Boolean = false,
     ): CallSummary? = kotlinx.coroutines.coroutineScope {
         AppLogger.i(TAG, "Summarising in $language")
 
@@ -267,7 +270,8 @@ class SummaryWorker(
             )
         }
 
-        // A call every 5th tick (2 s), on this request's own run (M4): a yield aborts the generate through the token.
+        // A call every 5th tick (2 s), on this request's own run (M4): a yield aborts the generate through the token. Not in the
+        // cloud: the call before the run (preflight) still defers it, but one starting mid-run would discard paid answers.
         val yieldTicker = YieldTicker(watch, current = { null })
         var toldYield = false
         val ticker = launch {
@@ -278,7 +282,7 @@ class SummaryWorker(
                     EngineRuns.interruptWork(id, Interrupt.SystemStop("stopReason=${workerStopReason()}"))
                     break
                 }
-                yieldTicker.tick(applicationContext)?.takeIf { it == YieldReason.CALL }?.let { reason ->
+                if (!isCloud) yieldTicker.tick(applicationContext)?.takeIf { it == YieldReason.CALL }?.let { reason ->
                     if (EngineRuns.interruptWork(id, Interrupt.Yield(reason)) > 0 && !toldYield) {
                         toldYield = true
                         CallEndLog.record(applicationContext, SafeLine.of(LibraryLines.SUMMARY_YIELDED_CALL))
@@ -291,7 +295,7 @@ class SummaryWorker(
                     previous = shownPercent
                 )
                 publish(shownPercent)
-                delay(ABORT_POLL_MS)
+                delay(pollMs)
             }
         }
 
@@ -465,6 +469,10 @@ class SummaryWorker(
         @VisibleForTesting
         internal var afterPermitCheck: () -> Unit = {}
 
+        /** How often the run's ticker looks for a stop or a call; shortened by tests. */
+        @VisibleForTesting
+        internal var pollMs: Long = ABORT_POLL_MS
+
         /** Runs right before `setForeground`, so a test sees when the notification would be posted. */
         @VisibleForTesting
         internal var foregroundHook: () -> Unit = {}
@@ -474,6 +482,7 @@ class SummaryWorker(
             modelPathOf = { c, m -> ModelRepository.pathFor(c, m)?.absolutePath }
             runnerFactory = { SummaryRunner(it) }
             cloudHostOf = SummaryRouting::cloudHost
+            pollMs = ABORT_POLL_MS
             foregroundHook = {}
             afterPermitCheck = {}
         }

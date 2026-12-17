@@ -26,6 +26,12 @@ object CloudSummaryRequest {
 
     const val CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
 
+    /**
+     * The fewest output tokens a cloud pass is given. Reasoning models spend `max_tokens` on thinking first: measured on
+     * 2026-12-18, deepseek-v4.1-flash cut its answer mid-object at 600 and was whole at 2 000. The phone's budgets stay its own.
+     */
+    const val CLOUD_MIN_TOKENS = 8_000
+
     private const val SERVICE = "OpenRouter"
     private const val FENCE = "```"
 
@@ -33,11 +39,14 @@ object CloudSummaryRequest {
     private val LIST_KEYS = listOf("keyPoints", "decisions", "actionItems", "keyFacts")
     private const val TAGS_KEY = "tags"
 
-    /** The request body for one pass: [withTags] only for the pass whose answer is the summary (the one chunk, or the merge). */
+    /**
+     * The request body for one pass: [withTags] only for the pass whose answer is the summary (the one chunk, or the merge).
+     *
+     * No `temperature`: with `require_parameters` it left anthropic/claude-haiku-5.5 and openai/gpt-5.4-mini with no provider (404, measured 2026-12-18).
+     */
     fun body(model: String, prompt: String, maxTokens: Int, withTags: Boolean): String = JSONObject()
         .put("model", model)
         .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", prompt)))
-        .put("temperature", 0)
         .put("max_tokens", maxTokens)
         .put("provider", JSONObject().put("require_parameters", true))
         .put(

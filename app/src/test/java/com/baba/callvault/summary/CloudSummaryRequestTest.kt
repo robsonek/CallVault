@@ -71,7 +71,7 @@ class CloudSummaryRequestTest {
     }
 
     @Test
-    fun `body sends temperature zero, the token cap and require_parameters`() {
+    fun `body sends no temperature, the token cap and require_parameters`() {
         val body = body()
         assertEquals("anthropic/claude-haiku-5.5", body.getString("model"))
         val message = body.getJSONArray("messages").let {
@@ -80,7 +80,8 @@ class CloudSummaryRequestTest {
         }
         assertEquals("user", message.getString("role"))
         assertEquals("Summarise this.", message.getString("content"))
-        assertEquals(0, body.getInt("temperature"))
+        // With require_parameters, a temperature left the default model with no provider at all (404, measured 2026-12-18).
+        assertFalse("temperature must not be sent", body.has("temperature"))
         assertEquals(1_600, body.getInt("max_tokens"))
         assertTrue(body.getJSONObject("provider").getBoolean("require_parameters"))
     }

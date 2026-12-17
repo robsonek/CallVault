@@ -75,7 +75,25 @@ class CloudSummaryHostTest {
         assertEquals("application/json", post.headers["Accept"])
         assertEquals(MODEL, post.body.getString("model"))
         assertEquals("Summarise this.", post.body.getJSONArray("messages").getJSONObject(0).getString("content"))
-        assertEquals(1_600, post.body.getInt("max_tokens"))
+    }
+
+    @Test
+    fun `a pass is given at least the cloud token floor, so a reasoning model is not cut off`() = runBlocking {
+        val poster = FakePoster()
+        val host = CloudSummaryHost(MODEL, KEY, poster)
+
+        host.run("") { session ->
+            session.generate("chunk", 1_600, SummaryGrammar.JSON)
+            session.generate("merge", 2_000, SummaryGrammar.JSON_WITH_TAGS)
+            session.generate("bigger", 12_000, SummaryGrammar.JSON)
+            null
+        }
+
+        assertEquals(
+            listOf(CloudSummaryRequest.CLOUD_MIN_TOKENS, CloudSummaryRequest.CLOUD_MIN_TOKENS, 12_000),
+            poster.posts.map { it.body.getInt("max_tokens") },
+        )
+        assertEquals(8_000, CloudSummaryRequest.CLOUD_MIN_TOKENS)
     }
 
     @Test

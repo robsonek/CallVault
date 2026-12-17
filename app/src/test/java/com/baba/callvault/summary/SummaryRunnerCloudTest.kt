@@ -46,12 +46,13 @@ class SummaryRunnerCloudTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     /** Answers a pass by what its request asks for: the merge (tags in its schema) or a part. */
-    private class Chat(private val status: Int = 200) : HttpPoster {
+    private class Chat(private val status: Int = 200, private val mergeStatus: Int = status) : HttpPoster {
         val bodies = mutableListOf<JSONObject>()
         override fun post(url: String, headers: Map<String, String>, body: ByteArray): HttpReply {
             val sent = JSONObject(body.toString(Charsets.UTF_8))
             bodies += sent
-            if (status != 200) return HttpReply(status, "", errorBody = """{"error":{"message":"refused"}}""")
+            val refusal = if (sent.asksForTags()) mergeStatus else status
+            if (refusal != 200) return HttpReply(refusal, "", errorBody = """{"error":{"message":"refused"}}""")
             val answer = if (sent.asksForTags()) SummaryTestKit.json("The whole call", listOf("Plumbing")) else SummaryTestKit.json("part")
             // Wrapped in a fence on purpose: a model does that even under json_schema.
             return HttpReply(200, reply("```json\n$answer\n```"))
@@ -88,6 +89,22 @@ class SummaryRunnerCloudTest {
         assertEquals(SummaryRunner.Outcome.STORED, runner.outcome)
         val stored = TranscriptDatabase.get(context).summaryDao().summary(CALL)!!
         assertEquals(listOf("Plumbing"), CallSummary.parse(stored.document)?.tags)
+        assertEquals(ENGINE_ID, stored.model)
+    }
+
+    @Test
+    fun `a refused merge falls back to the parts that were already paid for`() = runBlocking {
+        val chat = Chat(mergeStatus = 400)
+        val runner = runner(chat)
+
+        val summary = runner.run(CALL, ENGINE_ID, "", "en", now = 3L)
+
+        assertEquals("two parts and the refused merge", 3, chat.bodies.size)
+        assertTrue(chat.bodies.last().asksForTags())
+        assertEquals("the parts' own intent", "part", summary?.intent)
+        assertEquals(SummaryRunner.Outcome.STORED, runner.outcome)
+        val stored = TranscriptDatabase.get(context).summaryDao().summary(CALL)!!
+        assertEquals("part", CallSummary.parse(stored.document)?.intent)
         assertEquals(ENGINE_ID, stored.model)
     }
 

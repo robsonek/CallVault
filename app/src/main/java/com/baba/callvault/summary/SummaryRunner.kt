@@ -21,6 +21,7 @@ import com.baba.callvault.system.interop.TranscriptSidecar
 import com.baba.callvault.transcription.ChineseScript
 import com.baba.callvault.system.diagnostics.CallEndLog
 import com.baba.callvault.transcription.DeleteStamps
+import com.baba.callvault.transcription.cloud.CloudError
 import com.baba.callvault.utils.AppLogger
 import androidx.room.withTransaction
 import com.baba.callvault.utils.safelog.SafeLine
@@ -220,19 +221,27 @@ class SummaryRunner(
             val merged = if (parsedParts.size <= 1) {
                 parsedParts.firstOrNull()
             } else {
-                val document = session.generate(
-                    SummaryPrompt.forMergeJson(parts, language),
-                    MERGE_TOKEN_BUDGET,
-                    SummaryGrammar.JSON_WITH_TAGS
-                )
+                // A cloud merge that is refused (a 400, a timeout) after the parts were paid for is null here and falls
+                // back to the parts like a merge that will not parse; a refused chunk pass still ends the run. The
+                // phone's generate never throws a CloudError.
+                val document = try {
+                    session.generate(
+                        SummaryPrompt.forMergeJson(parts, language),
+                        MERGE_TOKEN_BUDGET,
+                        SummaryGrammar.JSON_WITH_TAGS
+                    )
+                } catch (e: CloudError) {
+                    AppLogger.w(TAG, "The merge request failed (${e.kind})")
+                    null
+                }
                 if (token.isInterrupted) return@run null
                 // The merge is a second generation and so a second chance to fail. Losing every
                 // part to it would mean minutes of work the user watched, ending in nothing —
                 // so a merge that will not parse falls back to the parts that did.
-                logDroppedFragments("merge", listOf(document))
+                logDroppedFragments("merge", listOfNotNull(document))
                 // Whole or nothing: a merge cut off by its token budget is not repaired into a shorter
                 // summary, because the parts joined together say more than half a merge (C71).
-                CallSummary.parseComplete(document) ?: run {
+                document?.let(CallSummary::parseComplete) ?: run {
                     AppLogger.w(TAG, "The merge did not parse whole; falling back to the parts")
                     CallSummary.concatenate(parsedParts)
                 }

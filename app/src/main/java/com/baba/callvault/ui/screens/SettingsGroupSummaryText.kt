@@ -9,6 +9,8 @@
 package com.baba.callvault.ui.screens
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -27,6 +29,8 @@ import com.baba.callvault.summary.SummaryRouting
 import com.baba.callvault.ui.common.TranscriptionLabels
 import com.baba.callvault.ui.viewmodels.SettingsActions
 import com.baba.callvault.transcription.cloud.TranscriptionService
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * The one-line summary under a group card's title, read from the same preferences as the group's rows.
@@ -77,8 +81,9 @@ internal fun groupSummaryText(
         val model = TranscriptionModel.fromId(modelId) ?: TranscriptionModel.DEFAULT
         val service = remember(updateTrigger) { preferences.getTranscriptionService() }
         val mode = remember(updateTrigger) { preferences.getTranscriptionMode() }
-        val installed = remember(updateTrigger, expanded) {
-            SummaryRouting.isReady(context)
+        // Off the main thread: with OpenRouter set up, readiness reads the key through the Keystore. Null until read.
+        val installed by produceState<Boolean?>(null, updateTrigger, expanded) {
+            value = withContext(Dispatchers.IO) { SummaryRouting.isReady(context) }
         }
         joinSummary(
             listOf(
@@ -90,7 +95,7 @@ internal fun groupSummaryText(
                 },
                 sharedLanguageLabel(preferences, updateTrigger),
                 stringResource(TranscriptionLabels.titleOf(mode)),
-                stringResource(if (installed) R.string.summary_model_installed else R.string.settings_summary_not_downloaded),
+                installed?.let { stringResource(if (it) R.string.summary_model_installed else R.string.settings_summary_not_downloaded) },
             )
         )
     }
