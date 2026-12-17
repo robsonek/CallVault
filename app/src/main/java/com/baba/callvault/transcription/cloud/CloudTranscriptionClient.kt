@@ -88,6 +88,7 @@ class CloudTranscriptionClient(private val http: HttpPoster = UrlConnectionPoste
         add("model" to endpoint.model)
         add("response_format" to "verbose_json")
         add("timestamp_granularities[]" to "segment")
+        if (endpoint.asksForWords) add("timestamp_granularities[]" to "word")
         add("temperature" to "0")
         isoLanguage(language)?.let { add("language" to it) }
     }

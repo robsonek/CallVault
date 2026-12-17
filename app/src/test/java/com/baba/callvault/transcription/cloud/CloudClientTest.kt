@@ -27,6 +27,28 @@ class CloudClientTest {
 
     private val groq = CloudEndpoint.resolve(TranscriptionService.GROQ, null, null)!!
 
+    @Test
+    fun `openrouter requests word timings too`() {
+        val ep = CloudEndpoint.resolve(TranscriptionService.OPENROUTER, null, null)!!
+        val f = CloudTranscriptionClient().fields(ep, null)
+        assertTrue(("timestamp_granularities[]" to "word") in f)
+        assertTrue(("timestamp_granularities[]" to "segment") in f)
+    }
+
+    @Test
+    fun `custom pointing at openrouter requests words`() {
+        val ep = CloudEndpoint.resolve(TranscriptionService.CUSTOM, "https://openrouter.ai/api/v1", "m")!!
+        assertTrue(("timestamp_granularities[]" to "word") in CloudTranscriptionClient().fields(ep, null))
+    }
+
+    @Test
+    fun `groq and other custom servers do not`() {
+        val custom = CloudEndpoint.resolve(TranscriptionService.CUSTOM, "https://example.com/v1", "m")!!
+        for (ep in listOf(groq, custom)) {
+            assertFalse(("timestamp_granularities[]" to "word") in CloudTranscriptionClient().fields(ep, null))
+        }
+    }
+
     // ── Parsing ─────────────────────────────────────────────────────────────────────────────
 
     @Test

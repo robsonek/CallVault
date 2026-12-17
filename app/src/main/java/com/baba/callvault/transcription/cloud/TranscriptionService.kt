@@ -90,6 +90,13 @@ data class CloudEndpoint(
     val transcriptionsUrl: String get() = baseUrl.trimEnd('/') + "/audio/transcriptions"
 
     /**
+     * Whether to ask for word timings as well. OpenRouter's Scribe answers a whole request as one segment
+     * and returns its words only on request; other servers keep the request they always got.
+     */
+    val asksForWords: Boolean
+        get() = runCatching { URI(baseUrl).host }.getOrNull()?.lowercase() == "openrouter.ai"
+
+    /**
      * What the transcript records as its "model", so it is visible which engine wrote it — e.g.
      * `cloud:groq/whisper-large-v3-turbo`. Stored where the on-device model id is stored today.
      */

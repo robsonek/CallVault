@@ -23,19 +23,28 @@ object VerboseJsonParser {
 
     private const val MS_PER_SECOND = 1000.0
 
+    /** A segment longer than this is a whole request in one piece, not a line; the words split it instead. */
+    const val COARSE_SEGMENT_MS = 30_000L
+
     /**
      * What came back.
      *
      * @param hasSegmentsField whether the response carried a `segments` array at all — the Test
      *   button's question, since one second of silence rightly yields an empty one.
      */
-    data class Result(val segments: List<TranscriptSegment>, val hasSegmentsField: Boolean, val text: String)
+    data class Result(
+        val segments: List<TranscriptSegment>,
+        val hasSegmentsField: Boolean,
+        val text: String,
+        val words: List<WordLines.Word> = emptyList(),
+    )
 
     /** Parses without judging; throws [JSONException] on a body that is not a JSON object. */
     fun read(body: String): Result {
         val json = JSONObject(body)
         val text = json.optString("text", "").trim()
-        val array: JSONArray = json.optJSONArray("segments") ?: return Result(emptyList(), false, text)
+        val words = readWords(json.optJSONArray("words"))
+        val array: JSONArray = json.optJSONArray("segments") ?: return Result(emptyList(), false, text, words)
         val segments = (0 until array.length()).mapNotNull { i ->
             val item = array.optJSONObject(i) ?: return@mapNotNull null
             val segmentText = item.optString("text", "").trim()
@@ -50,11 +59,28 @@ object VerboseJsonParser {
                 text = segmentText,
             )
         }
-        return Result(segments, hasSegmentsField = true, text = text)
+        return Result(segments, hasSegmentsField = true, text = text, words = words)
+    }
+
+    private fun readWords(array: JSONArray?): List<WordLines.Word> {
+        if (array == null) return emptyList()
+        return (0 until array.length()).mapNotNull { i ->
+            val item = array.optJSONObject(i) ?: return@mapNotNull null
+            val word = item.optString("word", "").trim()
+            if (word.isEmpty()) return@mapNotNull null
+            val start = item.optDouble("start", Double.NaN)
+            val end = item.optDouble("end", Double.NaN)
+            if (start.isNaN() || end.isNaN() || start < 0) return@mapNotNull null
+            val startMs = (start * MS_PER_SECOND).toLong()
+            WordLines.Word(word, startMs, maxOf(startMs, (end * MS_PER_SECOND).toLong()))
+        }
     }
 
     /**
      * The segments of one chunk, times relative to that chunk.
+     *
+     * With words present, the words build the lines when there are no segments, only one (Scribe answers a
+     * whole request as one segment, of any length) or any segment longer than [COARSE_SEGMENT_MS].
      *
      * @throws CloudError NO_SEGMENTS when there are words but no timed segments for them.
      *   Silence (no words at all) is an empty list, not an error.
@@ -65,6 +91,9 @@ object VerboseJsonParser {
         } catch (e: JSONException) {
             throw CloudError(CloudError.Kind.REJECTED, "$service sent an answer that is not JSON.")
         }
+        // Scribe answers a whole request as ONE segment, of any length; only the words say where its lines are.
+        val coarse = result.segments.size <= 1 || result.segments.any { it.endMs - it.startMs > COARSE_SEGMENT_MS }
+        if (result.words.isNotEmpty() && coarse) return WordLines.split(result.words)
         if (result.segments.isNotEmpty()) return result.segments
         if (!result.hasSegmentsField || result.text.isNotEmpty()) throw CloudError.noSegments(service)
         return emptyList()
