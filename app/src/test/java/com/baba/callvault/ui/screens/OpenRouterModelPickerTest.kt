@@ -40,14 +40,29 @@ class OpenRouterModelPickerTest {
     )
     private val picked = mutableListOf<String>()
 
-    private fun show(selected: String = "microsoft/mai-transcribe-2", load: suspend (Boolean) -> List<OpenRouterModel>) {
+    private fun waitForText(text: String) =
+        rule.waitUntil(WAIT_MS) { rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun show(
+        selected: String = "microsoft/mai-transcribe-2",
+        waitFor: String? = "elevenlabs/scribe-v2",
+        load: suspend (Boolean) -> List<OpenRouterModel>,
+    ) {
         rule.setContent {
             CallVaultTheme(darkTheme = false) {
                 OpenRouterModelRow(selectedId = selected, load = load, onSelect = { picked += it })
             }
         }
-        rule.onNodeWithText("microsoft/mai-transcribe-2", substring = true).performClick()
+        rule.onNodeWithText(selected, substring = true).performClick()
+        // The load runs on a real IO thread, which Compose idling does not wait for.
+        waitFor?.let { waitForText(it) }
+    }
+
+    private fun assertRowKeepsSelection(selected: String = "microsoft/mai-transcribe-2") {
+        rule.onNodeWithText("Cancel").performClick()
         rule.waitForIdle()
+        rule.onNodeWithText(selected).assertExists()
+        assertEquals(emptyList<String>(), picked)
     }
 
     @Test
@@ -61,6 +76,17 @@ class OpenRouterModelPickerTest {
     }
 
     @Test
+    fun `the filter ignores case and matches the name`() {
+        // First in the list: the small test window composes only the top rows.
+        val named = listOf(OpenRouterModel("acme/x1", "Speech Pro")) + models
+        show(waitFor = "acme/x1") { named }
+        rule.onNodeWithText("Search models").performTextInput("SPEECH")
+        rule.waitForIdle()
+        rule.onNodeWithText("acme/x1").assertExists()
+        rule.onAllNodesWithText("elevenlabs/scribe-v2").assertCountEquals(0)
+    }
+
+    @Test
     fun `choosing a model reports its id`() {
         show { models }
         rule.onNodeWithText("elevenlabs/scribe-v2").performClick()
@@ -70,8 +96,23 @@ class OpenRouterModelPickerTest {
 
     @Test
     fun `a failed load shows the message and keeps the selection`() {
-        show { throw IOException("offline") }
-        rule.onNodeWithText(context.getString(R.string.openrouter_model_load_failed)).assertExists()
-        assertEquals(emptyList<String>(), picked)
+        val message = context.getString(R.string.openrouter_model_load_failed)
+        show(waitFor = message) { throw IOException("offline") }
+        rule.onAllNodesWithText("elevenlabs/scribe-v2").assertCountEquals(0)
+        assertRowKeepsSelection()
+    }
+
+    @Test
+    fun `a refresh that fails after a good load shows the message and keeps the selection`() {
+        val message = context.getString(R.string.openrouter_model_load_failed)
+        show { refresh -> if (refresh) throw IOException("offline") else models }
+        rule.onNodeWithText("Refresh list").performClick()
+        waitForText(message)
+        rule.onAllNodesWithText("elevenlabs/scribe-v2").assertCountEquals(0)
+        assertRowKeepsSelection()
+    }
+
+    private companion object {
+        const val WAIT_MS = 5_000L
     }
 }
