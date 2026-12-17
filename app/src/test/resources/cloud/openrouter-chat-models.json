@@ -1,0 +1,109 @@
+{
+ "data": [
+  {
+   "id": "anthropic/claude-haiku-5.5",
+   "name": "Anthropic: Claude Haiku 5.5",
+   "architecture": {
+    "input_modalities": [
+     "text",
+     "image",
+     "file"
+    ],
+    "output_modalities": [
+     "text"
+    ]
+   },
+   "supported_parameters": [
+    "structured_outputs",
+    "tools"
+   ]
+  },
+  {
+   "id": "mistralai/mistral-5-flash",
+   "name": "Mistral: Mistral 5 Flash",
+   "architecture": {
+    "input_modalities": [
+     "text",
+     "image"
+    ],
+    "output_modalities": [
+     "text"
+    ]
+   },
+   "supported_parameters": [
+    "structured_outputs",
+    "tools"
+   ]
+  },
+  {
+   "id": "deepseek/deepseek-v4.1-flash-1214:batch",
+   "name": "DeepSeek: DeepSeek V4.1 Flash 1214 (batch)",
+   "architecture": {
+    "input_modalities": [
+     "text",
+     "image"
+    ],
+    "output_modalities": [
+     "text"
+    ]
+   },
+   "supported_parameters": [
+    "temperature",
+    "structured_outputs"
+   ]
+  },
+  {
+   "id": "~google/gemini-hydrogen-latest",
+   "name": "Google: Gemini Hydrogen Latest",
+   "architecture": {
+    "input_modalities": [
+     "audio",
+     "file",
+     "image",
+     "text",
+     "video"
+    ],
+    "output_modalities": [
+     "text"
+    ]
+   },
+   "supported_parameters": [
+    "structured_outputs",
+    "temperature",
+    "tools"
+   ]
+  },
+  {
+   "id": "juice/juice-1",
+   "name": "MagicPath: Juice 1",
+   "architecture": {
+    "input_modalities": [
+     "text",
+     "image"
+    ],
+    "output_modalities": [
+     "text"
+    ]
+   },
+   "supported_parameters": []
+  },
+  {
+   "id": "google/lyria-4",
+   "name": "Google: Lyria 4",
+   "architecture": {
+    "input_modalities": [
+     "text",
+     "audio"
+    ],
+    "output_modalities": [
+     "text",
+     "audio"
+    ]
+   },
+   "supported_parameters": [
+    "temperature",
+    "structured_outputs"
+   ]
+  }
+ ]
+}

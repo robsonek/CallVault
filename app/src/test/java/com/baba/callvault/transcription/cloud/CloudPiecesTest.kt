@@ -38,6 +38,18 @@ class CloudPiecesTest {
     }
 
     @Test
+    fun `openrouter uses the chosen model`() {
+        val endpoint = CloudEndpoint.resolve(TranscriptionService.OPENROUTER, null, null, openRouterModel = "elevenlabs/scribe-v2")!!
+        assertEquals("elevenlabs/scribe-v2", endpoint.model)
+    }
+
+    @Test
+    fun `openrouter falls back to its preset model`() {
+        val endpoint = CloudEndpoint.resolve(TranscriptionService.OPENROUTER, null, null, openRouterModel = " ")!!
+        assertEquals("microsoft/mai-transcribe-2", endpoint.model)
+    }
+
+    @Test
     fun `on device has no endpoint and is the default`() {
         assertNull(CloudEndpoint.resolve(TranscriptionService.ON_DEVICE, "https://x.example", "m"))
         assertEquals(TranscriptionService.ON_DEVICE, TranscriptionService.DEFAULT)

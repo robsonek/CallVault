@@ -117,8 +117,12 @@ data class CloudEndpoint(
             customBaseUrl: String?,
             customModel: String?,
             customLabel: String = "Custom",
+            openRouterModel: String? = null,
         ): CloudEndpoint? {
-            service.preset?.let { return CloudEndpoint(service, it.displayName, it.baseUrl, it.model) }
+            service.preset?.let { preset ->
+                val model = if (service == TranscriptionService.OPENROUTER) openRouterModel?.takeIf { it.isNotBlank() } ?: preset.model else preset.model
+                return CloudEndpoint(service, preset.displayName, preset.baseUrl, model)
+            }
             if (service != TranscriptionService.CUSTOM) return null
             val base = validCustomBaseUrl(customBaseUrl) ?: return null
             val model = customModel?.trim()?.takeIf { it.isNotEmpty() } ?: return null

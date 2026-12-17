@@ -247,7 +247,7 @@ class UrlConnectionPoster(
         try {
             val status = opened.status
             if (status in 200..299) {
-                return HttpReply(status, connection.inputStream.use { readCapped(it) }.toString(Charsets.UTF_8))
+                return HttpReply(status, connection.inputStream.use { readCapped(it, MAX_REPLY_BYTES) }.toString(Charsets.UTF_8))
             }
             // A refusal: its body is read (4 KB, 5 s) only so FormatRefusal can tell a refused container from any
             // other refusal; it is never surfaced (see CloudError), logged or stored.
@@ -260,22 +260,9 @@ class UrlConnectionPoster(
         }
     }
 
-    /** At most [MAX_REPLY_BYTES]: a server that answers without end must not run the heap out. */
-    private fun readCapped(input: java.io.InputStream): ByteArray {
-        val out = java.io.ByteArrayOutputStream()
-        val buffer = ByteArray(BUFFER_BYTES)
-        while (true) {
-            val read = input.read(buffer)
-            if (read < 0) return out.toByteArray()
-            if (out.size() + read > MAX_REPLY_BYTES) throw IOException("Reply larger than $MAX_REPLY_BYTES bytes")
-            out.write(buffer, 0, read)
-        }
-    }
-
     private companion object {
         /** 📐 Hours of segments in verbose_json fit in far less; one pass is at most six minutes. */
         const val MAX_REPLY_BYTES = 5 * 1024 * 1024
-        const val BUFFER_BYTES = 16 * 1024
         const val CONNECT_TIMEOUT_MS = 20_000
 
         /** OpenRouter says upstream providers time out after 60 s; this leaves room for the upload. */

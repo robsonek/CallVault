@@ -1353,7 +1353,7 @@ class AppPreferences(context: Context) {
 
     /** The endpoint for the chosen service, or null when on this phone or Custom is incomplete. */
     fun getCloudEndpoint(service: TranscriptionService = getTranscriptionService()): CloudEndpoint? =
-        CloudEndpoint.resolve(service, getTranscriptionCustomBaseUrl(), getTranscriptionCustomModel())
+        CloudEndpoint.resolve(service, getTranscriptionCustomBaseUrl(), getTranscriptionCustomModel(), openRouterModel = prefs.getString(com.baba.callvault.data.settings.OpenRouterSettings.TRANSCRIPTION_MODEL_KEY, null))
 
     // -------- Where privileges come from --------
 
