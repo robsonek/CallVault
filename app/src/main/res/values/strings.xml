@@ -874,6 +874,11 @@
     <string name="transcription_cloud_test_refused">The service refused the request. Check the address and the model.</string>
     <string name="transcription_cloud_test_no_key">Paste a key first.</string>
     <string name="transcription_cloud_test_incomplete">Fill in the server address and the model first.</string>
+    <string name="openrouter_model_label">Model</string>
+    <string name="openrouter_model_dialog_title">Choose a model</string>
+    <string name="openrouter_model_search">Search models</string>
+    <string name="openrouter_model_refresh">Refresh list</string>
+    <string name="openrouter_model_load_failed">Could not load the list of models. Check the connection and try again.</string>
     <string name="transcription_confirm_title">Ask before transcribing</string>
     <string name="transcription_confirm_subtitle">Shows how long it will take and lets you cancel.</string>
     <string name="transcript_action_busy">Transcribing…</string>

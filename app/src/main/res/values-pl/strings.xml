@@ -802,6 +802,11 @@
     <string name="transcription_cloud_test_refused">Usługa odrzuciła żądanie. Sprawdź adres i model.</string>
     <string name="transcription_cloud_test_no_key">Najpierw wklej klucz.</string>
     <string name="transcription_cloud_test_incomplete">Najpierw wpisz adres serwera i model.</string>
+    <string name="openrouter_model_label">Model</string>
+    <string name="openrouter_model_dialog_title">Wybierz model</string>
+    <string name="openrouter_model_search">Szukaj modeli</string>
+    <string name="openrouter_model_refresh">Odśwież listę</string>
+    <string name="openrouter_model_load_failed">Nie udało się wczytać listy modeli. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="transcription_ask_language_title">Pytaj o język za każdym razem</string>
     <string name="transcription_batch_label">Połączenia na przebieg</string>
     <string name="transcription_batch_no_limit">Bez limitu</string>

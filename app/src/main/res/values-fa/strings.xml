@@ -871,6 +871,11 @@
     <string name="transcription_cloud_test_refused">سرویس درخواست را رد کرد. نشانی و مدل را بررسی کنید.</string>
     <string name="transcription_cloud_test_no_key">اول یک کلید جای‌گذاری کنید.</string>
     <string name="transcription_cloud_test_incomplete">اول نشانی سرور و مدل را وارد کنید.</string>
+    <string name="openrouter_model_label">مدل</string>
+    <string name="openrouter_model_dialog_title">یک مدل انتخاب کنید</string>
+    <string name="openrouter_model_search">جستجوی مدل‌ها</string>
+    <string name="openrouter_model_refresh">به‌روزرسانی فهرست</string>
+    <string name="openrouter_model_load_failed">فهرست مدل‌ها بارگیری نشد. اتصال را بررسی کنید و دوباره تلاش کنید.</string>
     <string name="transcription_ask_language_title">هر بار زبان را بپرس</string>
     <string name="transcription_batch_label">تماس در هر اجرا</string>
     <string name="transcription_batch_no_limit">بدون محدودیت</string>

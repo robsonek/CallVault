@@ -740,6 +740,11 @@
     <string name="transcription_cloud_test_refused">該服務拒絕了請求。請檢查位址和模型。</string>
     <string name="transcription_cloud_test_no_key">請先貼上金鑰。</string>
     <string name="transcription_cloud_test_incomplete">請先填寫伺服器位址和模型。</string>
+    <string name="openrouter_model_label">模型</string>
+    <string name="openrouter_model_dialog_title">選擇模型</string>
+    <string name="openrouter_model_search">搜尋模型</string>
+    <string name="openrouter_model_refresh">重新整理清單</string>
+    <string name="openrouter_model_load_failed">無法載入模型清單。請檢查連線後再試一次。</string>
     <string name="transcription_ask_language_title">每次都詢問語言</string>
     <string name="transcription_batch_label">每次執行的通話數</string>
     <string name="transcription_batch_no_limit">不限</string>

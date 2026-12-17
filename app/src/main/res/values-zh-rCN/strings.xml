@@ -776,6 +776,11 @@
     <string name="transcription_cloud_test_refused">该服务拒绝了请求。请检查地址和模型。</string>
     <string name="transcription_cloud_test_no_key">请先粘贴密钥。</string>
     <string name="transcription_cloud_test_incomplete">请先填写服务器地址和模型。</string>
+    <string name="openrouter_model_label">模型</string>
+    <string name="openrouter_model_dialog_title">选择模型</string>
+    <string name="openrouter_model_search">搜索模型</string>
+    <string name="openrouter_model_refresh">刷新列表</string>
+    <string name="openrouter_model_load_failed">无法加载模型列表。请检查网络连接后重试。</string>
     <string name="transcription_ask_language_title">每次都询问语言</string>
     <string name="transcription_batch_label">每次运行的通话数</string>
     <string name="transcription_batch_no_limit">不限</string>

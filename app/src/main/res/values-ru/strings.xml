@@ -800,6 +800,11 @@
     <string name="transcription_cloud_test_refused">Сервис отклонил запрос. Проверьте адрес и модель.</string>
     <string name="transcription_cloud_test_no_key">Сначала вставьте ключ.</string>
     <string name="transcription_cloud_test_incomplete">Сначала укажите адрес сервера и модель.</string>
+    <string name="openrouter_model_label">Модель</string>
+    <string name="openrouter_model_dialog_title">Выберите модель</string>
+    <string name="openrouter_model_search">Поиск моделей</string>
+    <string name="openrouter_model_refresh">Обновить список</string>
+    <string name="openrouter_model_load_failed">Не удалось загрузить список моделей. Проверьте подключение и повторите попытку.</string>
     <string name="transcription_ask_language_title">Спрашивать язык каждый раз</string>
     <string name="transcription_batch_label">Звонков за запуск</string>
     <string name="transcription_batch_no_limit">Без ограничения</string>

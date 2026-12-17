@@ -790,6 +790,11 @@
     <string name="transcription_cloud_test_refused">Сервіс відхилив запит. Перевірте адресу та модель.</string>
     <string name="transcription_cloud_test_no_key">Спочатку вставте ключ.</string>
     <string name="transcription_cloud_test_incomplete">Спочатку вкажіть адресу сервера та модель.</string>
+    <string name="openrouter_model_label">Модель</string>
+    <string name="openrouter_model_dialog_title">Виберіть модель</string>
+    <string name="openrouter_model_search">Пошук моделей</string>
+    <string name="openrouter_model_refresh">Оновити список</string>
+    <string name="openrouter_model_load_failed">Не вдалося завантажити список моделей. Перевірте з\'єднання та спробуйте ще раз.</string>
     <string name="transcription_ask_language_title">Щоразу запитувати мову</string>
     <string name="transcription_batch_label">Дзвінків за запуск</string>
     <string name="transcription_batch_no_limit">Без обмежень</string>

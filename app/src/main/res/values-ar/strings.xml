@@ -818,6 +818,11 @@
     <string name="transcription_cloud_test_refused">رفضت الخدمة الطلب. تحقق من العنوان والنموذج.</string>
     <string name="transcription_cloud_test_no_key">الصق مفتاحًا أولاً.</string>
     <string name="transcription_cloud_test_incomplete">أدخل عنوان الخادم والنموذج أولاً.</string>
+    <string name="openrouter_model_label">نموذج</string>
+    <string name="openrouter_model_dialog_title">اختر نموذجًا</string>
+    <string name="openrouter_model_search">ابحث عن النماذج</string>
+    <string name="openrouter_model_refresh">تحديث القائمة</string>
+    <string name="openrouter_model_load_failed">تعذّر تحميل قائمة النماذج. تحقق من الاتصال وحاول مرة أخرى.</string>
     <string name="transcription_ask_language_title">اسأل عن اللغة في كل مرة</string>
     <string name="transcription_batch_label">المكالمات لكل تشغيل</string>
     <string name="transcription_batch_no_limit">بلا حدود</string>

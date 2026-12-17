@@ -778,6 +778,11 @@
     <string name="transcription_cloud_test_refused">A szolgáltatás elutasította a kérést. Ellenőrizze a címet és a modellt.</string>
     <string name="transcription_cloud_test_no_key">Előbb illesszen be egy kulcsot.</string>
     <string name="transcription_cloud_test_incomplete">Előbb adja meg a szervercímet és a modellt.</string>
+    <string name="openrouter_model_label">Modell</string>
+    <string name="openrouter_model_dialog_title">Válassz modellt</string>
+    <string name="openrouter_model_search">Modellek keresése</string>
+    <string name="openrouter_model_refresh">Lista frissítése</string>
+    <string name="openrouter_model_load_failed">Nem sikerült betölteni a modellek listáját. Ellenőrizd a kapcsolatot, és próbáld újra.</string>
     <string name="transcription_ask_language_title">Kérdezzen rá a nyelvre minden alkalommal</string>
     <string name="transcription_batch_label">Hívások futásonként</string>
     <string name="transcription_batch_no_limit">Nincs korlát</string>

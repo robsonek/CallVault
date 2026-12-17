@@ -932,6 +932,11 @@
     <string name="transcription_cloud_test_refused">Η υπηρεσία απέρριψε το αίτημα. Ελέγξτε τη διεύθυνση και το μοντέλο.</string>
     <string name="transcription_cloud_test_no_key">Επικολλήστε πρώτα ένα κλειδί.</string>
     <string name="transcription_cloud_test_incomplete">Συμπληρώστε πρώτα τη διεύθυνση διακομιστή και το μοντέλο.</string>
+    <string name="openrouter_model_label">Μοντέλο</string>
+    <string name="openrouter_model_dialog_title">Επιλέξτε μοντέλο</string>
+    <string name="openrouter_model_search">Αναζήτηση μοντέλων</string>
+    <string name="openrouter_model_refresh">Ανανέωση λίστας</string>
+    <string name="openrouter_model_load_failed">Δεν ήταν δυνατή η φόρτωση της λίστας μοντέλων. Ελέγξτε τη σύνδεση και δοκιμάστε ξανά.</string>
     <string name="transcription_ask_language_title">Ερώτηση για τη γλώσσα κάθε φορά</string>
     <string name="transcription_batch_label">Κλήσεις ανά εκτέλεση</string>
     <string name="transcription_batch_no_limit">Χωρίς όριο</string>

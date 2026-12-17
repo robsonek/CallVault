@@ -681,6 +681,11 @@
     <string name="transcription_cloud_test_refused">সার্ভিসটি অনুরোধ প্রত্যাখ্যান করেছে। ঠিকানা আর মডেল দেখে নিন।</string>
     <string name="transcription_cloud_test_no_key">আগে একটি কী পেস্ট করুন।</string>
     <string name="transcription_cloud_test_incomplete">আগে সার্ভারের ঠিকানা আর মডেল লিখুন।</string>
+    <string name="openrouter_model_label">মডেল</string>
+    <string name="openrouter_model_dialog_title">একটি মডেল বেছে নিন</string>
+    <string name="openrouter_model_search">মডেল খুঁজুন</string>
+    <string name="openrouter_model_refresh">তালিকা রিফ্রেশ করুন</string>
+    <string name="openrouter_model_load_failed">মডেলের তালিকা লোড করা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
     <string name="transcription_confirm_title">ট্রান্সক্রাইবের আগে জিজ্ঞেস করুন</string>
     <string name="transcription_confirm_subtitle">কত সময় লাগবে দেখায় এবং বাতিল করতে দেয়।</string>
     <string name="transcript_action_busy">ট্রান্সক্রাইব হচ্ছে…</string>

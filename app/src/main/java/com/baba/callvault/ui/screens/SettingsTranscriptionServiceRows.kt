@@ -72,6 +72,8 @@ import com.baba.callvault.transcription.cloud.CloudTranscriptionClient
 import com.baba.callvault.system.net.CleartextConsent
 import com.baba.callvault.system.net.CustomServerNet
 import com.baba.callvault.transcription.HttpOkRequeue
+import com.baba.callvault.data.settings.OpenRouterSettings
+import com.baba.callvault.transcription.cloud.OpenRouterCatalog
 import com.baba.callvault.transcription.cloud.TranscriptionService
 import com.baba.callvault.ui.theme.LocalCvBrand
 import com.baba.callvault.ui.viewmodels.SettingsActions
@@ -220,6 +222,8 @@ private fun CloudServiceDetails(service: TranscriptionService, preferences: AppP
     var baseUrl by remember(service) { mutableStateOf(preferences.getTranscriptionCustomBaseUrl()) }
     var model by remember(service) { mutableStateOf(preferences.getTranscriptionCustomModel()) }
     var test by remember(service) { mutableStateOf<TestState?>(null) }
+    val openRouter = remember { OpenRouterSettings(context) }
+    var openRouterModel by rememberSaveable(service) { mutableStateOf(openRouter.transcriptionModel) }
     val label = serviceLabel(service)
     // W3-G13 §2.5/§17.6: an http address that needs the user's OK before anything is sent (the warning row), and the open
     // question (the dialog), pinned to the host and network it was asked for.
@@ -355,6 +359,18 @@ private fun CloudServiceDetails(service: TranscriptionService, preferences: AppP
                 keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
                 colors = fieldColors(),
                 modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        if (service == TranscriptionService.OPENROUTER) {
+            OpenRouterModelRow(
+                selectedId = openRouterModel,
+                load = { OpenRouterCatalog.load(openRouter, OpenRouterCatalog.Kind.TRANSCRIPTION, it) },
+                onSelect = {
+                    openRouterModel = it
+                    openRouter.transcriptionModel = it
+                    test = null
+                },
             )
         }
 

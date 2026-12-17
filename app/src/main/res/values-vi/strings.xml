@@ -777,6 +777,11 @@
     <string name="transcription_cloud_test_refused">Dịch vụ đã từ chối yêu cầu. Hãy kiểm tra địa chỉ và mô hình.</string>
     <string name="transcription_cloud_test_no_key">Hãy dán khóa trước.</string>
     <string name="transcription_cloud_test_incomplete">Hãy điền địa chỉ máy chủ và mô hình trước.</string>
+    <string name="openrouter_model_label">Mô hình</string>
+    <string name="openrouter_model_dialog_title">Chọn một mô hình</string>
+    <string name="openrouter_model_search">Tìm mô hình</string>
+    <string name="openrouter_model_refresh">Làm mới danh sách</string>
+    <string name="openrouter_model_load_failed">Không thể tải danh sách mô hình. Hãy kiểm tra kết nối và thử lại.</string>
     <string name="transcription_ask_language_title">Hỏi ngôn ngữ mỗi lần</string>
     <string name="transcription_batch_label">Số cuộc gọi mỗi lần chạy</string>
     <string name="transcription_batch_no_limit">Không giới hạn</string>

@@ -750,6 +750,11 @@
     <string name="transcription_cloud_test_refused">Hizmet isteği reddetti. Adresi ve modeli denetleyin.</string>
     <string name="transcription_cloud_test_no_key">Önce bir anahtar yapıştırın.</string>
     <string name="transcription_cloud_test_incomplete">Önce sunucu adresini ve modeli doldurun.</string>
+    <string name="openrouter_model_label">Model</string>
+    <string name="openrouter_model_dialog_title">Model seçin</string>
+    <string name="openrouter_model_search">Model ara</string>
+    <string name="openrouter_model_refresh">Listeyi yenile</string>
+    <string name="openrouter_model_load_failed">Model listesi yüklenemedi. Bağlantıyı kontrol edip tekrar deneyin.</string>
     <string name="transcription_confirm_title">Yazıya dökmeden önce sor</string>
     <string name="transcription_confirm_subtitle">Ne kadar süreceğini gösterir ve iptal etmenizi sağlar.</string>
     <string name="transcript_action_busy">Yazıya dökülüyor…</string>

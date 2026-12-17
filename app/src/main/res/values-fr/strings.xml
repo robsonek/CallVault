@@ -778,6 +778,11 @@
     <string name="transcription_cloud_test_refused">Le service a refusé la requête. Vérifiez l\'adresse et le modèle.</string>
     <string name="transcription_cloud_test_no_key">Collez d\'abord une clé.</string>
     <string name="transcription_cloud_test_incomplete">Renseignez d\'abord l\'adresse du serveur et le modèle.</string>
+    <string name="openrouter_model_label">Modèle</string>
+    <string name="openrouter_model_dialog_title">Choisir un modèle</string>
+    <string name="openrouter_model_search">Rechercher des modèles</string>
+    <string name="openrouter_model_refresh">Actualiser la liste</string>
+    <string name="openrouter_model_load_failed">Impossible de charger la liste des modèles. Vérifiez la connexion et réessayez.</string>
     <string name="transcription_ask_language_title">Demander la langue à chaque fois</string>
     <string name="transcription_batch_label">Appels par exécution</string>
     <string name="transcription_batch_no_limit">Sans limite</string>
