@@ -476,5 +476,3 @@ private const val HTTP_STATUS_DEBOUNCE_MS = 600L
 private object CloudConsent {
     fun originIs(endpoint: CloudEndpoint, origin: String): Boolean = CleartextConsent.originOf(endpoint.baseUrl) == origin
 }
-
-/** How long after the last keystroke the key is sealed and saved. */
