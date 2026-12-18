@@ -10,7 +10,10 @@ package com.baba.callvault.summary
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.NetworkType
 import androidx.work.WorkInfo
+import com.baba.callvault.data.settings.OpenRouterSettings
+import com.baba.callvault.data.settings.SummaryService
 import com.baba.callvault.summary.SummaryTestKit.Outcome
 import com.baba.callvault.testing.IsolatedDbRule
 import com.baba.callvault.testing.IsolatedWorkManagerRule
@@ -106,6 +109,26 @@ class SummaryKickTest {
         assertEquals(0, runBlocking { TranscriptionKick.kick(context, TranscriptionKick.Reason.PERMIT_RELEASE) })
         TranscriptionWorkList.unreadForTest = false
         assertEquals(before.id, only("A.ogg").id)
+    }
+
+    @Test
+    fun `a summary that waited for Wi-Fi is rebuilt at app start with the network rule the settings ask for now`() = runBlocking {
+        // Queued for the phone, so with no network rule; the worker then found OpenRouter on over a metered network (SYSTEM_STOP).
+        script.next = { Outcome.DEFER_SYSTEM_STOP }
+        SummaryScheduler.runNow(context, "A.ogg")
+        val before = only("A.ogg")
+        assertEquals(NetworkType.NOT_REQUIRED, before.constraints.requiredNetworkType)
+        OpenRouterSettings(context).apply {
+            summaryService = SummaryService.OPENROUTER
+            summaryConsent = true
+        }
+        SummaryRouting.keyOf = { "sk-or-v1-test-key-0123456789" }
+
+        assertEquals(1, TranscriptionKick.kick(context, TranscriptionKick.Reason.APP_START))
+
+        val after = only("A.ogg")
+        assertNotEquals(before.id, after.id)
+        assertEquals("the rebuilt request does not wait for Wi-Fi", NetworkType.UNMETERED, after.constraints.requiredNetworkType)
     }
 
     @Test

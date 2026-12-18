@@ -76,6 +76,8 @@ class SummaryWorkerCloudTest {
         SummaryWorker.foregroundHook = { foregrounds++ }
         // No downloaded summariser on this phone.
         SummaryWorker.modelPathOf = { _, _ -> null }
+        // On Wi-Fi unless a test says otherwise; never Robolectric's own idea of the network.
+        SummaryWorker.unmeteredNowOf = { true }
         runBlocking { SummaryTestKit.giveTranscript(context, CALL) }
     }
 
@@ -163,6 +165,60 @@ class SummaryWorkerCloudTest {
     fun `no connection fails the card too, never a paid retry loop`() = runBlocking {
         assertFailsOnce(Chat { throw IOException("Unable to resolve host") }, CloudError.Kind.RETRY_LATER)
         assertFailsOnce(Chat { HttpReply(503, "", retryAfter = "30") }, CloudError.Kind.RETRY_LATER)
+    }
+
+    @Test
+    fun `with mobile data off, a cloud summary on a metered network or none sends nothing and waits`() = runBlocking {
+        // A summary queued for the phone has no network rule; OpenRouter was turned on while it waited. Unknown is not Wi-Fi.
+        for (unmetered in listOf(false, null)) {
+            val chat = Chat { ok(SummaryTestKit.json("never")) }
+            useCloud(chat)
+            SummaryWorker.unmeteredNowOf = { unmetered }
+            val worker = SummaryTestKit.worker(context, CALL)
+
+            val result = worker.doWork()
+
+            assertEquals("network read $unmetered", ListenableWorker.Result.retry(), result)
+            assertEquals("the transcript went out over mobile data", 0, chat.posts)
+            assertEquals("the notification was posted for a summary that could not run", 0, foregrounds)
+            assertEquals(TranscriptionDeferrals.Cause.SYSTEM_STOP, TranscriptionDeferrals.summaryLastCause(context, worker.id))
+            assertEquals(1, TranscriptionDeferrals.summaryCountOrNull(context, worker.id))
+            assertNull(TranscriptDatabase.get(context).summaryDao().summary(CALL))
+        }
+    }
+
+    @Test
+    fun `with mobile data off, a cloud summary on an unmetered network runs`() = runBlocking {
+        val chat = Chat { ok(SummaryTestKit.json("Over Wi-Fi")) }
+        useCloud(chat)
+        SummaryWorker.unmeteredNowOf = { true }
+
+        assertEquals(ListenableWorker.Result.success(), SummaryTestKit.worker(context, CALL).doWork())
+        assertEquals(1, chat.posts)
+        assertEquals("Over Wi-Fi", CallSummary.parse(TranscriptDatabase.get(context).summaryDao().summary(CALL)!!.document)?.intent)
+    }
+
+    @Test
+    fun `with mobile data allowed, a cloud summary runs on a metered network`() = runBlocking {
+        OpenRouterSettings(context).summaryMobileData = true
+        val chat = Chat { ok(SummaryTestKit.json("Over mobile data")) }
+        useCloud(chat)
+        SummaryWorker.unmeteredNowOf = { false }
+
+        assertEquals(ListenableWorker.Result.success(), SummaryTestKit.worker(context, CALL).doWork())
+        assertEquals(1, chat.posts)
+        assertEquals("Over mobile data", CallSummary.parse(TranscriptDatabase.get(context).summaryDao().summary(CALL)!!.document)?.intent)
+    }
+
+    @Test
+    fun `the phone's model is never held for the network`() = runBlocking {
+        SummaryWorker.cloudHostOf = { null }
+        SummaryWorker.modelPathOf = { _, _ -> "/not/read" }
+        SummaryWorker.runnerFactory = { SummaryRunner(it, SummaryTestKit.FakeHost(answer = { SummaryTestKit.json("On the phone") })) }
+        SummaryWorker.unmeteredNowOf = { false }
+
+        assertEquals(ListenableWorker.Result.success(), SummaryTestKit.worker(context, CALL).doWork())
+        assertEquals("On the phone", CallSummary.parse(TranscriptDatabase.get(context).summaryDao().summary(CALL)!!.document)?.intent)
     }
 
     /**

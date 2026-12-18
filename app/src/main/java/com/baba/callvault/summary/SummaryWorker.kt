@@ -19,6 +19,7 @@ import androidx.work.workDataOf
 import com.baba.callvault.R
 import com.baba.callvault.data.AppPreferences
 import com.baba.callvault.data.LibraryWords
+import com.baba.callvault.data.settings.OpenRouterSettings
 import com.baba.callvault.data.transcripts.db.TranscriptDatabase
 import com.baba.callvault.system.diagnostics.CallEndLog
 import com.baba.callvault.transcription.ChineseScript
@@ -36,6 +37,7 @@ import com.baba.callvault.transcription.TranscriptionProgress
 import com.baba.callvault.transcription.YieldReason
 import com.baba.callvault.transcription.YieldTicker
 import com.baba.callvault.transcription.cloud.CloudError
+import com.baba.callvault.transcription.model.DownloadNetworkChoice
 import com.baba.callvault.transcription.model.ModelRepository
 import com.baba.callvault.utils.AppLogger
 import com.baba.callvault.utils.runCatchingSuspend
@@ -69,6 +71,7 @@ import java.util.Locale
  * | the recording is gone (no catalog row, no forwarding, no transcript) | `failure(recording-gone)` + line |
  * | the request carries the UNREAD flag, or a `(name, SUMMARY)` stamp is newer than its `requestSeq` | `failure(no-summary)` with its reason + line; nothing loaded |
  * | the model is not installed (on the phone only) | `failure(model-missing)`: terminal; the card shows the download blocker |
+ * | OpenRouter, mobile data not allowed, the network metered, absent or unread | retry, a SYSTEM_STOP deferral, nothing sent; rebuilt at app start with the Wi-Fi rule |
  * | a call ([RunYield]) | retry, a YIELD deferral; kicked on call end |
  * | the heavy-model permit is held by anyone (on the phone only) | retry, a PERMIT deferral; kicked on the permit's release |
  * | all clear | `setForeground`, run with a SUMMARY token |
@@ -189,6 +192,14 @@ class SummaryWorker(
             // shows the download blocker; Summarise again once it is installed.
             CallEndLog.record(applicationContext, SafeLine.of(LibraryLines.SUMMARY_NOT_RUN_MODEL_MISSING))
             return Preflight.Done(Result.failure(workDataOf(KEY_ERROR to ERROR_MODEL_MISSING)))
+        }
+        // The request's network rule was fixed when it was queued (none for the phone's model), but the host is chosen again here:
+        // OpenRouter turned on while it waited must not send the transcript over mobile data the user did not allow. Nothing is
+        // sent; the back-off runs it again, and the app start rebuilds it through SummaryScheduler.enqueue, which then waits for
+        // the network the settings ask for. Unknown is not Wi-Fi.
+        if (cloud != null && !OpenRouterSettings(applicationContext).summaryMobileData && unmeteredNowOf(applicationContext) != true) {
+            AppLogger.i(TAG, "OpenRouter summary not started: mobile data is not allowed and the network is metered or unknown")
+            return Preflight.Defer(TranscriptionDeferrals.Cause.SYSTEM_STOP)
         }
         // Unknown is not a call (S6): a read that throws lets the summary go, as the ticker's does.
         if (runCatchingSuspend { watch.reason(applicationContext, includeHotSaver = false) }.getOrNull() == YieldReason.CALL) {
@@ -477,6 +488,10 @@ class SummaryWorker(
         @VisibleForTesting
         internal var cloudHostOf: (Context) -> CloudSummaryHost? = SummaryRouting::cloudHost
 
+        /** True on an unmetered network with internet, false on a metered one or none, null when it cannot be read. */
+        @VisibleForTesting
+        internal var unmeteredNowOf: (Context) -> Boolean? = DownloadNetworkChoice::onUnmeteredNow
+
         /** Runs between the permit check and the deferral, so a test can free the permit in that window. */
         @VisibleForTesting
         internal var afterPermitCheck: () -> Unit = {}
@@ -494,6 +509,7 @@ class SummaryWorker(
             modelPathOf = { c, m -> ModelRepository.pathFor(c, m)?.absolutePath }
             runnerFactory = { SummaryRunner(it) }
             cloudHostOf = SummaryRouting::cloudHost
+            unmeteredNowOf = DownloadNetworkChoice::onUnmeteredNow
             pollMs = ABORT_POLL_MS
             foregroundHook = {}
             afterPermitCheck = {}

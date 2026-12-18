@@ -44,7 +44,7 @@ internal object SummaryTestKit {
     const val MODEL_ID = "gemma-4-e2b-it-q4_k_m"
 
     /** What the scripted stand-in for [SummaryWorker] does on each run (only the kick's bookkeeping matters to it). */
-    enum class Outcome { DEFER_PERMIT, REAL_FAILURE, SUCCESS, FAIL }
+    enum class Outcome { DEFER_PERMIT, DEFER_SYSTEM_STOP, REAL_FAILURE, SUCCESS, FAIL }
 
     class Script {
         val runs = mutableListOf<Pair<UUID, Data>>()
@@ -69,6 +69,9 @@ internal object SummaryTestKit {
             return when (outcome) {
                 Outcome.DEFER_PERMIT -> Result.retry().also {
                     TranscriptionDeferrals.recordSummary(applicationContext, id, TranscriptionDeferrals.Cause.PERMIT)
+                }
+                Outcome.DEFER_SYSTEM_STOP -> Result.retry().also {
+                    TranscriptionDeferrals.recordSummary(applicationContext, id, TranscriptionDeferrals.Cause.SYSTEM_STOP)
                 }
                 Outcome.REAL_FAILURE -> Result.retry()
                 Outcome.SUCCESS -> Result.success().also { TranscriptionDeferrals.clearSummary(applicationContext, id) }
