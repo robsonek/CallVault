@@ -51,6 +51,42 @@ class WordLinesTest {
     }
 
     @Test
+    fun `chinese words join without spaces`() {
+        val lines = WordLines.split(listOf(Word("我们", 0, 300), Word("明天", 300, 600), Word("见面。", 600, 900)))
+        assertEquals(listOf("我们明天见面。"), lines.map { it.text })
+    }
+
+    @Test
+    fun `japanese kana and kanji join without spaces`() {
+        val words = listOf("今日", "は", "コーヒー", "を", "飲みました。").mapIndexed { i, w -> Word(w, i * 300L, i * 300L + 300) }
+        assertEquals(listOf("今日はコーヒーを飲みました。"), WordLines.split(words).map { it.text })
+    }
+
+    @Test
+    fun `thai words join without spaces, past a trailing vowel sign`() {
+        // สวัสดี ends in a combining vowel sign, which is not a letter: the consonant before it decides.
+        assertEquals(listOf("สวัสดีครับ"), WordLines.split(listOf(Word("สวัสดี", 0, 400), Word("ครับ", 400, 700))).map { it.text })
+    }
+
+    @Test
+    fun `a latin word next to a han word joins without a space on that boundary`() {
+        val words = listOf("我用", "iPhone", "打电话", "OK").mapIndexed { i, w -> Word(w, i * 300L, i * 300L + 300) }
+        assertEquals(listOf("我用iPhone打电话OK"), WordLines.split(words).map { it.text })
+    }
+
+    @Test
+    fun `a han character outside the basic plane is read as one code point`() {
+        // U+20BB7 is a surrogate pair; read Char by Char, neither half is a letter and a space would be added.
+        assertEquals(listOf("\uD842\uDFB7abc"), WordLines.split(listOf(Word("\uD842\uDFB7", 0, 300), Word("abc", 300, 600))).map { it.text })
+    }
+
+    @Test
+    fun `polish and english words still join with one space`() {
+        val words = listOf("Dzień", "dobry,", "hello", "there").mapIndexed { i, w -> Word(w, i * 300L, i * 300L + 300) }
+        assertEquals(listOf("Dzień dobry, hello there"), WordLines.split(words).map { it.text })
+    }
+
+    @Test
     fun `empty in, empty out`() {
         assertEquals(emptyList<Any>(), WordLines.split(emptyList()))
     }
