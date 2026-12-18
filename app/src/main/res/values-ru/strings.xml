@@ -796,7 +796,7 @@
     <string name="transcription_cloud_mobile_data_desc">Если выключено, звонки ждут Wi-Fi и только потом отправляются.</string>
     <string name="transcription_cloud_privacy_note">Аудио звонка отправляется в %1$s для расшифровки. Текст возвращается на этот телефон; действуют правила конфиденциальности поставщика. Только по Wi-Fi, если вы не разрешите мобильный интернет.</string>
     <string name="transcription_cloud_consent_title">Отправлять аудио звонков в %1$s?</string>
-    <string name="transcription_cloud_consent_body">При расшифровке звонка его аудио отправляется в %1$s с вашим ключом, а текст возвращается на этот телефон. Действуют правила конфиденциальности поставщика. Сводки остаются на этом телефоне.</string>
+    <string name="transcription_cloud_consent_body">При расшифровке звонка его аудио отправляется в %1$s с вашим ключом, а текст возвращается на этот телефон. Действуют правила конфиденциальности поставщика.</string>
     <string name="transcription_cloud_consent_confirm">Использовать %1$s</string>
     <string name="transcription_cloud_test_ok">Ключ работает.</string>
     <string name="transcription_cloud_test_bad_key">Ключ отклонён. Проверьте его и попробуйте снова.</string>

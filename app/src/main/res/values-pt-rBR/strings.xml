@@ -777,7 +777,7 @@
     <string name="transcription_cloud_mobile_data_desc">Desligado, as chamadas esperam o Wi-Fi para serem enviadas.</string>
     <string name="transcription_cloud_privacy_note">O áudio da chamada é enviado para %1$s para ser transcrito. O texto volta para este telefone; valem os termos de privacidade do provedor. Só pelo Wi-Fi, a menos que você permita dados móveis.</string>
     <string name="transcription_cloud_consent_title">Enviar o áudio das chamadas para %1$s?</string>
-    <string name="transcription_cloud_consent_body">Quando uma chamada é transcrita, o áudio é enviado para %1$s com a sua chave, e o texto volta para este telefone. Valem os termos de privacidade do provedor. Os resumos ficam neste telefone.</string>
+    <string name="transcription_cloud_consent_body">Quando uma chamada é transcrita, o áudio é enviado para %1$s com a sua chave, e o texto volta para este telefone. Valem os termos de privacidade do provedor.</string>
     <string name="transcription_cloud_consent_confirm">Usar %1$s</string>
     <string name="transcription_cloud_test_ok">A chave funciona.</string>
     <string name="transcription_cloud_test_bad_key">A chave foi recusada. Confira e tente de novo.</string>

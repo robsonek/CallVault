@@ -772,7 +772,7 @@
     <string name="transcription_cloud_mobile_data_desc">关闭时，通话会等连上 Wi-Fi 后再发送。</string>
     <string name="transcription_cloud_privacy_note">通话音频会发送到 %1$s 进行转写，文字再传回这部手机；适用 %1$s 的隐私条款。除非你允许使用移动数据，否则只通过 Wi-Fi 发送。</string>
     <string name="transcription_cloud_consent_title">要将通话音频发送到 %1$s 吗？</string>
-    <string name="transcription_cloud_consent_body">转写通话时，其音频会连同你的密钥发送到 %1$s，文字再传回这部手机。适用 %1$s 的隐私条款。摘要会保留在这部手机上。</string>
+    <string name="transcription_cloud_consent_body">转写通话时，其音频会连同你的密钥发送到 %1$s，文字再传回这部手机。适用 %1$s 的隐私条款。</string>
     <string name="transcription_cloud_consent_confirm">使用 %1$s</string>
     <string name="transcription_cloud_test_ok">密钥可用。</string>
     <string name="transcription_cloud_test_bad_key">密钥被拒绝。请检查后重试。</string>

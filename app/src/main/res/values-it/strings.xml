@@ -775,7 +775,7 @@
     <string name="transcription_cloud_mobile_data_desc">Se disattivato, le chiamate aspettano il Wi-Fi prima di essere inviate.</string>
     <string name="transcription_cloud_privacy_note">L\'audio della chiamata viene inviato a %1$s per essere trascritto. Il testo torna su questo telefono; valgono le regole sulla privacy del fornitore. Solo in Wi-Fi, a meno che tu non consenta i dati mobili.</string>
     <string name="transcription_cloud_consent_title">Inviare l\'audio delle chiamate a %1$s?</string>
-    <string name="transcription_cloud_consent_body">Quando una chiamata viene trascritta, il suo audio viene inviato a %1$s con la tua chiave e il testo torna su questo telefono. Valgono le regole sulla privacy del fornitore. I riepiloghi restano su questo telefono.</string>
+    <string name="transcription_cloud_consent_body">Quando una chiamata viene trascritta, il suo audio viene inviato a %1$s con la tua chiave e il testo torna su questo telefono. Valgono le regole sulla privacy del fornitore.</string>
     <string name="transcription_cloud_consent_confirm">Usa %1$s</string>
     <string name="transcription_cloud_test_ok">La chiave funziona.</string>
     <string name="transcription_cloud_test_bad_key">La chiave è stata rifiutata. Controllala e riprova.</string>

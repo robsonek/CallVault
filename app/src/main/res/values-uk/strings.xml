@@ -786,7 +786,7 @@
     <string name="transcription_cloud_mobile_data_desc">Коли вимкнено, дзвінки чекають на Wi-Fi і лише тоді надсилаються.</string>
     <string name="transcription_cloud_privacy_note">Аудіо дзвінка надсилається на %1$s для розпізнавання. Текст повертається на цей телефон; діють правила конфіденційності постачальника. Лише через Wi-Fi, якщо ви не дозволите мобільний інтернет.</string>
     <string name="transcription_cloud_consent_title">Надсилати аудіо дзвінків на %1$s?</string>
-    <string name="transcription_cloud_consent_body">Під час розпізнавання дзвінка його аудіо надсилається на %1$s з вашим ключем, а текст повертається на цей телефон. Діють правила конфіденційності постачальника. Підсумки залишаються на цьому телефоні.</string>
+    <string name="transcription_cloud_consent_body">Під час розпізнавання дзвінка його аудіо надсилається на %1$s з вашим ключем, а текст повертається на цей телефон. Діють правила конфіденційності постачальника.</string>
     <string name="transcription_cloud_consent_confirm">Використовувати %1$s</string>
     <string name="transcription_cloud_test_ok">Ключ працює.</string>
     <string name="transcription_cloud_test_bad_key">Ключ відхилено. Перевірте його та спробуйте ще раз.</string>

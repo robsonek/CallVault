@@ -928,7 +928,7 @@
     <string name="transcription_cloud_mobile_data_desc">Όταν είναι ανενεργό, οι κλήσεις περιμένουν Wi-Fi πριν σταλούν.</string>
     <string name="transcription_cloud_privacy_note">Ο ήχος της κλήσης στέλνεται προς %1$s για απομαγνητοφώνηση. Το κείμενο επιστρέφει σε αυτό το τηλέφωνο· ισχύουν οι όροι απορρήτου του παρόχου. Μόνο μέσω Wi-Fi, εκτός αν επιτρέψετε δεδομένα κινητής.</string>
     <string name="transcription_cloud_consent_title">Αποστολή ήχου κλήσεων προς %1$s;</string>
-    <string name="transcription_cloud_consent_body">Όταν απομαγνητοφωνείται μια κλήση, ο ήχος της στέλνεται προς %1$s με το κλειδί σας και το κείμενο επιστρέφει σε αυτό το τηλέφωνο. Ισχύουν οι όροι απορρήτου του παρόχου. Οι περιλήψεις μένουν σε αυτό το τηλέφωνο.</string>
+    <string name="transcription_cloud_consent_body">Όταν απομαγνητοφωνείται μια κλήση, ο ήχος της στέλνεται προς %1$s με το κλειδί σας και το κείμενο επιστρέφει σε αυτό το τηλέφωνο. Ισχύουν οι όροι απορρήτου του παρόχου.</string>
     <string name="transcription_cloud_consent_confirm">Χρήση %1$s</string>
     <string name="transcription_cloud_test_ok">Το κλειδί λειτουργεί.</string>
     <string name="transcription_cloud_test_bad_key">Το κλειδί απορρίφθηκε. Ελέγξτε το και δοκιμάστε ξανά.</string>

@@ -736,7 +736,7 @@
     <string name="transcription_cloud_mobile_data_desc">關閉時，通話會等連上 Wi-Fi 後再傳送。</string>
     <string name="transcription_cloud_privacy_note">通話音訊會傳送到 %1$s 進行轉錄，文字再傳回這部手機；適用 %1$s 的隱私條款。除非你允許使用行動數據，否則只透過 Wi-Fi 傳送。</string>
     <string name="transcription_cloud_consent_title">要將通話音訊傳送到 %1$s 嗎？</string>
-    <string name="transcription_cloud_consent_body">轉錄通話時，其音訊會連同你的金鑰傳送到 %1$s，文字再傳回這部手機。適用 %1$s 的隱私條款。摘要會保留在這部手機上。</string>
+    <string name="transcription_cloud_consent_body">轉錄通話時，其音訊會連同你的金鑰傳送到 %1$s，文字再傳回這部手機。適用 %1$s 的隱私條款。</string>
     <string name="transcription_cloud_consent_confirm">使用 %1$s</string>
     <string name="transcription_cloud_test_ok">金鑰可用。</string>
     <string name="transcription_cloud_test_bad_key">金鑰被拒絕。請檢查後重試。</string>

@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
@@ -128,5 +129,43 @@ class CloudKeySaverTest {
         assertEquals("typed", CloudKeySaver.fieldAfterLoad(current = "typed", loaded = "gsk_stored"))
         assertEquals("gsk_stored", CloudKeySaver.fieldAfterLoad(current = null, loaded = "gsk_stored"))
         assertEquals("", CloudKeySaver.fieldAfterLoad(current = null, loaded = null))
+    }
+
+    @Test
+    fun `typing publishes the key at once, for that service only`() {
+        saver.typed(TranscriptionService.OPENROUTER, "sk-or-new")
+        assertEquals("sk-or-new", saver.current(TranscriptionService.OPENROUTER).value)
+        assertNull(saver.current(TranscriptionService.GROQ).value)
+        saver.typed(TranscriptionService.OPENROUTER, "")
+        assertEquals("", saver.current(TranscriptionService.OPENROUTER).value)
+    }
+
+    @Test
+    fun `a load publishes the stored key, or an empty one, for that service only`() {
+        store[TranscriptionService.OPENROUTER] = "sk-or-stored"
+        assertNull(saver.current(TranscriptionService.OPENROUTER).value)
+        scope.async { saver.load(TranscriptionService.OPENROUTER) }
+        scope.async { saver.load(TranscriptionService.GROQ) }
+        scope.advanceUntilIdle()
+        assertEquals("sk-or-stored", saver.current(TranscriptionService.OPENROUTER).value)
+        assertEquals("", saver.current(TranscriptionService.GROQ).value)
+        assertNull(saver.current(TranscriptionService.CUSTOM).value)
+    }
+
+    @Test
+    fun `a load whose read started before typing publishes what was typed`() {
+        store[TranscriptionService.OPENROUTER] = "sk-or-old"
+        lateinit var racing: CloudKeySaver
+        racing = CloudKeySaver(
+            write = { s, k -> store[s] = k },
+            // The user types in another field while the store is being read.
+            read = { racing.typed(it, "sk-or-typed"); store[it] },
+            scope = scope,
+            delayMs = 400L,
+        )
+        val loaded = scope.async { racing.load(TranscriptionService.OPENROUTER) }
+        scope.advanceUntilIdle()
+        assertEquals("sk-or-typed", loaded.getCompleted())
+        assertEquals("sk-or-typed", racing.current(TranscriptionService.OPENROUTER).value)
     }
 }

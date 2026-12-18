@@ -774,7 +774,7 @@
     <string name="transcription_cloud_mobile_data_desc">Si está desactivado, las llamadas esperan al Wi-Fi antes de enviarse.</string>
     <string name="transcription_cloud_privacy_note">El audio de la llamada se envía a %1$s para transcribirlo. El texto vuelve a este teléfono; se aplican las condiciones de privacidad del proveedor. Solo por Wi-Fi, salvo que permitas los datos móviles.</string>
     <string name="transcription_cloud_consent_title">¿Enviar el audio de las llamadas a %1$s?</string>
-    <string name="transcription_cloud_consent_body">Al transcribir una llamada, su audio se envía a %1$s con tu clave y el texto vuelve a este teléfono. Se aplican las condiciones de privacidad del proveedor. Los resúmenes se quedan en este teléfono.</string>
+    <string name="transcription_cloud_consent_body">Al transcribir una llamada, su audio se envía a %1$s con tu clave y el texto vuelve a este teléfono. Se aplican las condiciones de privacidad del proveedor.</string>
     <string name="transcription_cloud_consent_confirm">Usar %1$s</string>
     <string name="transcription_cloud_test_ok">La clave funciona.</string>
     <string name="transcription_cloud_test_bad_key">La clave fue rechazada. Revísala e inténtalo de nuevo.</string>

@@ -746,7 +746,7 @@
     <string name="transcription_cloud_mobile_data_desc">Kapalıyken aramalar gönderilmeden önce Wi-Fi’yi bekler.</string>
     <string name="transcription_cloud_privacy_note">Arama sesi yazıya dökülmek üzere %1$s hizmetine gönderilir. Sözcükler bu telefona geri döner; %1$s hizmetinin gizlilik koşulları geçerlidir. Mobil veriye izin vermedikçe yalnızca Wi-Fi.</string>
     <string name="transcription_cloud_consent_title">Arama sesi %1$s hizmetine gönderilsin mi?</string>
-    <string name="transcription_cloud_consent_body">Bir arama yazıya dökülürken sesi anahtarınızla %1$s hizmetine gönderilir ve sözcükler bu telefona geri döner. %1$s hizmetinin gizlilik koşulları geçerlidir. Özetler bu telefonda kalır.</string>
+    <string name="transcription_cloud_consent_body">Bir arama yazıya dökülürken sesi anahtarınızla %1$s hizmetine gönderilir ve sözcükler bu telefona geri döner. %1$s hizmetinin gizlilik koşulları geçerlidir.</string>
     <string name="transcription_cloud_consent_confirm">%1$s kullan</string>
     <string name="transcription_cloud_test_ok">Anahtar çalışıyor.</string>
     <string name="transcription_cloud_test_bad_key">Anahtar reddedildi. Denetleyip yeniden deneyin.</string>

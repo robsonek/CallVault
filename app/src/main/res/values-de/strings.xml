@@ -774,7 +774,7 @@
     <string name="transcription_cloud_mobile_data_desc">Wenn aus, warten Anrufe auf WLAN, bevor sie gesendet werden.</string>
     <string name="transcription_cloud_privacy_note">Das Audio des Anrufs wird zum Transkribieren an %1$s gesendet. Der Text kommt auf dieses Telefon zurück; es gelten die Datenschutzbestimmungen des Anbieters. Nur über WLAN, außer Sie erlauben mobile Daten.</string>
     <string name="transcription_cloud_consent_title">Anrufaudio an %1$s senden?</string>
-    <string name="transcription_cloud_consent_body">Wenn ein Anruf transkribiert wird, wird sein Audio mit Ihrem Schlüssel an %1$s gesendet, und der Text kommt auf dieses Telefon zurück. Es gelten die Datenschutzbestimmungen des Anbieters. Zusammenfassungen bleiben auf diesem Telefon.</string>
+    <string name="transcription_cloud_consent_body">Wenn ein Anruf transkribiert wird, wird sein Audio mit Ihrem Schlüssel an %1$s gesendet, und der Text kommt auf dieses Telefon zurück. Es gelten die Datenschutzbestimmungen des Anbieters.</string>
     <string name="transcription_cloud_consent_confirm">%1$s verwenden</string>
     <string name="transcription_cloud_test_ok">Der Schlüssel funktioniert.</string>
     <string name="transcription_cloud_test_bad_key">Der Schlüssel wurde abgelehnt. Prüfen Sie ihn und versuchen Sie es erneut.</string>

@@ -798,7 +798,7 @@
     <string name="transcription_cloud_mobile_data_desc">Gdy wyłączone, rozmowy czekają na Wi-Fi przed wysłaniem.</string>
     <string name="transcription_cloud_privacy_note">Dźwięk rozmowy otrzymuje %1$s i zamienia go na tekst. Tekst wraca na ten telefon; obowiązują zasady prywatności dostawcy. Tylko przez Wi-Fi, chyba że zezwolisz na dane komórkowe.</string>
     <string name="transcription_cloud_consent_title">Czy %1$s ma otrzymywać dźwięk rozmów?</string>
-    <string name="transcription_cloud_consent_body">Przy transkrypcji rozmowy jej dźwięk otrzymuje %1$s (razem z twoim kluczem), a tekst wraca na ten telefon. Obowiązują zasady prywatności dostawcy. Podsumowania zostają na tym telefonie.</string>
+    <string name="transcription_cloud_consent_body">Przy transkrypcji rozmowy jej dźwięk otrzymuje %1$s (razem z twoim kluczem), a tekst wraca na ten telefon. Obowiązują zasady prywatności dostawcy.</string>
     <string name="transcription_cloud_consent_confirm">Wybierz %1$s</string>
     <string name="transcription_cloud_test_ok">Klucz działa.</string>
     <string name="transcription_cloud_test_bad_key">Klucz został odrzucony. Sprawdź go i spróbuj ponownie.</string>

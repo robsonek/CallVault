@@ -123,7 +123,8 @@ internal fun SummaryServiceRows(updateTrigger: Int) {
                     save { summaryModel = picked }
                 },
             )
-            OpenRouterKeyField()
+            CloudKeyField(TranscriptionService.OPENROUTER)
+            TranscriptionService.OPENROUTER.preset?.let { CloudGetKeyLink(it) }
         }
         SettingsToggleRow(
             icon = Icons.Filled.SignalCellularAlt,

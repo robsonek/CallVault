@@ -773,7 +773,7 @@
     <string name="transcription_cloud_mobile_data_desc">Khi tắt, cuộc gọi sẽ chờ có Wi-Fi rồi mới được gửi.</string>
     <string name="transcription_cloud_privacy_note">Âm thanh cuộc gọi được gửi đến %1$s để chép lời. Văn bản được trả về điện thoại này; áp dụng điều khoản quyền riêng tư của %1$s. Chỉ qua Wi-Fi, trừ khi bạn cho phép dữ liệu di động.</string>
     <string name="transcription_cloud_consent_title">Gửi âm thanh cuộc gọi đến %1$s?</string>
-    <string name="transcription_cloud_consent_body">Khi chép lời một cuộc gọi, âm thanh được gửi đến %1$s kèm khóa của bạn, và văn bản được trả về điện thoại này. Áp dụng điều khoản quyền riêng tư của %1$s. Bản tóm tắt vẫn ở trên điện thoại này.</string>
+    <string name="transcription_cloud_consent_body">Khi chép lời một cuộc gọi, âm thanh được gửi đến %1$s kèm khóa của bạn, và văn bản được trả về điện thoại này. Áp dụng điều khoản quyền riêng tư của %1$s.</string>
     <string name="transcription_cloud_consent_confirm">Dùng %1$s</string>
     <string name="transcription_cloud_test_ok">Khóa hoạt động.</string>
     <string name="transcription_cloud_test_bad_key">Khóa bị từ chối. Hãy kiểm tra và thử lại.</string>

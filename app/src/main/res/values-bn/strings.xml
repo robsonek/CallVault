@@ -677,7 +677,7 @@
     <string name="transcription_cloud_mobile_data_desc">বন্ধ থাকলে কলগুলো পাঠানোর আগে Wi-Fi-এর জন্য অপেক্ষা করে।</string>
     <string name="transcription_cloud_privacy_note">লিখে নেওয়ার জন্য কলের অডিও %1$s-এ পাঠানো হয়। লেখাগুলো এই ফোনে ফিরে আসে; %1$s-এর গোপনীয়তার শর্ত প্রযোজ্য। মোবাইল ডেটার অনুমতি না দিলে শুধু Wi-Fi-তে।</string>
     <string name="transcription_cloud_consent_title">কলের অডিও %1$s-এ পাঠাবেন?</string>
-    <string name="transcription_cloud_consent_body">কোনো কল ট্রান্সক্রাইব হলে তার অডিও আপনার কী দিয়ে %1$s-এ পাঠানো হয়, আর লেখাগুলো এই ফোনে ফিরে আসে। %1$s-এর গোপনীয়তার শর্ত প্রযোজ্য। সারাংশ এই ফোনেই থাকে।</string>
+    <string name="transcription_cloud_consent_body">কোনো কল ট্রান্সক্রাইব হলে তার অডিও আপনার কী দিয়ে %1$s-এ পাঠানো হয়, আর লেখাগুলো এই ফোনে ফিরে আসে। %1$s-এর গোপনীয়তার শর্ত প্রযোজ্য।</string>
     <string name="transcription_cloud_consent_confirm">%1$s ব্যবহার করুন</string>
     <string name="transcription_cloud_test_ok">কী কাজ করছে।</string>
     <string name="transcription_cloud_test_bad_key">কী গ্রহণ করা হয়নি। দেখে নিয়ে আবার চেষ্টা করুন।</string>

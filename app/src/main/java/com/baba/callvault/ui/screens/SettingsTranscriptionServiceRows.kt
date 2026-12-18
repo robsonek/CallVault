@@ -23,17 +23,13 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.SignalCellularAlt
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -43,7 +39,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
@@ -56,12 +51,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.baba.callvault.R
 import com.baba.callvault.data.AppPreferences
@@ -214,17 +206,13 @@ private fun CloudServiceDetails(service: TranscriptionService, preferences: AppP
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val keyStore = remember(service) { CloudKeyStore(context) }
-    var key by remember(service) { mutableStateOf<String?>(null) }
-    // Saves outside this page's lifetime, and flushes what is unsaved when the row leaves (review C27).
+    // The key field is CloudKeyField; the saver holds what every field for this service shows, so Test reads the key there.
     val keySaver = remember { CloudKeySaver.shared(context) }
-    DisposableEffect(service) { onDispose { keySaver.flush() } }
-    var keyVisible by remember(service) { mutableStateOf(false) }
     var baseUrl by remember(service) { mutableStateOf(preferences.getTranscriptionCustomBaseUrl()) }
     var model by remember(service) { mutableStateOf(preferences.getTranscriptionCustomModel()) }
     var test by remember(service) { mutableStateOf<TestState?>(null) }
     val openRouter = remember { OpenRouterSettings(context) }
     var openRouterModel by rememberSaveable(service) { mutableStateOf(openRouter.transcriptionModel) }
-    val label = serviceLabel(service)
     // W3-G13 §2.5/§17.6: an http address that needs the user's OK before anything is sent (the warning row), and the open
     // question (the dialog), pinned to the host and network it was asked for.
     var httpWaiting by rememberSaveable(service) { mutableStateOf<HttpConsentAsk?>(null) }
@@ -302,7 +290,7 @@ private fun CloudServiceDetails(service: TranscriptionService, preferences: AppP
                     httpWaiting = null
                     val endpoint = CloudEndpoint.resolve(service, baseUrl, model)
                     if (ask.forTest && endpoint != null && CloudConsent.originIs(endpoint, ask.origin)) {
-                        startTest(endpoint, key.orEmpty(), askFirst = false, pinnedOrigin = ask.origin.takeIf { ask.networkKey == null })
+                        startTest(endpoint, keySaver.current(service).value.orEmpty(), askFirst = false, pinnedOrigin = ask.origin.takeIf { ask.networkKey == null })
                     }
                 }
             },
@@ -312,14 +300,6 @@ private fun CloudServiceDetails(service: TranscriptionService, preferences: AppP
                 if (ask.forTest) test = null
             },
         )
-    }
-
-    // Read once, off the main thread: decrypting goes through the Keystore.
-    LaunchedEffect(service) {
-        // Through the saver: a key the previous page (before a rotation) is still saving wins over the
-        // store, and a load that lands after typing began leaves the typing alone.
-        val stored = keySaver.load(service)
-        key = CloudKeySaver.fieldAfterLoad(current = key, loaded = stored)
     }
 
     Column(
@@ -374,43 +354,13 @@ private fun CloudServiceDetails(service: TranscriptionService, preferences: AppP
             )
         }
 
-        OutlinedTextField(
-            value = key.orEmpty(),
-            onValueChange = {
-                if (it != key) keySaver.typed(service, it)
-                key = it
-                test = null
-            },
-            label = {
-                Text(
-                    // Custom gets its own wording: "Your %1$s key" with "your server" read "Your your server key".
-                    if (service.preset == null) stringResource(R.string.transcription_cloud_key_label_custom)
-                    else stringResource(R.string.transcription_cloud_key_label, label)
-                )
-            },
-            singleLine = true,
-            visualTransformation = if (keyVisible) VisualTransformation.None else PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
-            trailingIcon = {
-                IconButton(onClick = { keyVisible = !keyVisible }) {
-                    Icon(
-                        imageVector = if (keyVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                        contentDescription = stringResource(
-                            if (keyVisible) R.string.transcription_cloud_key_hide else R.string.transcription_cloud_key_show
-                        ),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            },
-            colors = fieldColors(),
-            modifier = Modifier.fillMaxWidth(),
-        )
+        CloudKeyField(service, onChange = { test = null })
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Button(
                 enabled = test != TestState.RUNNING,
                 onClick = {
-                    val typed = key.orEmpty()
+                    val typed = keySaver.current(service).value.orEmpty()
                     val endpoint = CloudEndpoint.resolve(service, baseUrl, model)
                     test = when {
                         endpoint == null -> TestState.INCOMPLETE
@@ -435,17 +385,7 @@ private fun CloudServiceDetails(service: TranscriptionService, preferences: AppP
             test?.takeIf { it != TestState.RUNNING }?.let { TestResultText(it, Modifier.weight(1f)) }
         }
 
-        service.preset?.let { preset ->
-            val uriHandler = LocalUriHandler.current
-            TextButton(
-                onClick = { runCatching { uriHandler.openUri(preset.keyPageUrl) } },
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary),
-            ) {
-                Text(stringResource(R.string.transcription_cloud_get_key, preset.displayName))
-                Spacer(Modifier.width(6.dp))
-                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
-            }
-        }
+        service.preset?.let { CloudGetKeyLink(it) }
     }
 }
 

@@ -814,7 +814,7 @@
     <string name="transcription_cloud_mobile_data_desc">عند الإيقاف، تنتظر المكالمات شبكة Wi-Fi قبل إرسالها.</string>
     <string name="transcription_cloud_privacy_note">يُرسَل صوت المكالمة إلى %1$s لتحويله إلى نص. يعود النص إلى هذا الهاتف، وتنطبق شروط الخصوصية لدى %1$s. عبر Wi-Fi فقط ما لم تسمح باستخدام بيانات الجوال.</string>
     <string name="transcription_cloud_consent_title">هل تريد إرسال صوت المكالمات إلى %1$s؟</string>
-    <string name="transcription_cloud_consent_body">عند تحويل مكالمة إلى نص، يُرسَل صوتها إلى %1$s مع مفتاحك، ويعود النص إلى هذا الهاتف. تنطبق شروط الخصوصية لدى %1$s. تبقى الملخصات على هذا الهاتف.</string>
+    <string name="transcription_cloud_consent_body">عند تحويل مكالمة إلى نص، يُرسَل صوتها إلى %1$s مع مفتاحك، ويعود النص إلى هذا الهاتف. تنطبق شروط الخصوصية لدى %1$s.</string>
     <string name="transcription_cloud_consent_confirm">استخدام %1$s</string>
     <string name="transcription_cloud_test_ok">المفتاح يعمل.</string>
     <string name="transcription_cloud_test_bad_key">رُفض المفتاح. تحقق منه وحاول مرة أخرى.</string>

@@ -867,7 +867,7 @@
     <string name="transcription_cloud_mobile_data_desc">وقتی خاموش است، تماس‌ها پیش از ارسال منتظر Wi-Fi می‌مانند.</string>
     <string name="transcription_cloud_privacy_note">صدای تماس برای رونویسی به %1$s فرستاده می‌شود. متن به همین گوشی برمی‌گردد و شرایط حریم خصوصی %1$s اعمال می‌شود. فقط با Wi-Fi، مگر اینکه داده تلفن همراه را مجاز کنید.</string>
     <string name="transcription_cloud_consent_title">صدای تماس‌ها به %1$s فرستاده شود؟</string>
-    <string name="transcription_cloud_consent_body">وقتی تماسی رونویسی می‌شود، صدای آن همراه با کلید شما به %1$s فرستاده می‌شود و متن به همین گوشی برمی‌گردد. شرایط حریم خصوصی %1$s اعمال می‌شود. خلاصه‌ها روی همین گوشی می‌مانند.</string>
+    <string name="transcription_cloud_consent_body">وقتی تماسی رونویسی می‌شود، صدای آن همراه با کلید شما به %1$s فرستاده می‌شود و متن به همین گوشی برمی‌گردد. شرایط حریم خصوصی %1$s اعمال می‌شود.</string>
     <string name="transcription_cloud_consent_confirm">استفاده از %1$s</string>
     <string name="transcription_cloud_test_ok">کلید کار می‌کند.</string>
     <string name="transcription_cloud_test_bad_key">کلید پذیرفته نشد. آن را بررسی کنید و دوباره امتحان کنید.</string>

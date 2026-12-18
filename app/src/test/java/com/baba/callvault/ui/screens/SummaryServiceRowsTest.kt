@@ -74,10 +74,11 @@ class SummaryServiceRowsTest {
 
     @Test
     fun `choosing openrouter asks for consent first`() {
+        stored().summaryModel = "openai/gpt-5.4-mini"
         chooseOpenRouter()
         rule.onNodeWithText(consentTitle).assertExists()
-        // The body names the model the transcripts would go to.
-        rule.onNodeWithText(context.getString(R.string.summary_cloud_consent_body, OpenRouterSettings.DEFAULT_SUMMARY_MODEL)).assertExists()
+        // The body names the stored model, the one the transcripts would go to.
+        rule.onNodeWithText(context.getString(R.string.summary_cloud_consent_body, "openai/gpt-5.4-mini")).assertExists()
         assertEquals(SummaryService.ON_DEVICE, stored().summaryService)
         assertFalse(stored().summaryConsent)
     }

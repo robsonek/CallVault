@@ -17,6 +17,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -43,9 +45,21 @@ class CloudKeySaver(
     private val unsaved = mutableMapOf<TranscriptionService, String>()
     private val pending = mutableMapOf<TranscriptionService, Job>()
 
+    /** Per service, the key every field shows. In memory only: never logged, stored or put in saved state. */
+    private val shown = mutableMapOf<TranscriptionService, MutableStateFlow<String?>>()
+
+    /**
+     * The key the fields for [service] show: null until it is first loaded, then what was last typed in any of them or loaded. The
+     * transcription and summary rows can both show the OpenRouter key; each follows this, so they never disagree.
+     */
+    fun current(service: TranscriptionService): StateFlow<String?> = shownFlow(service)
+
+    private fun shownFlow(service: TranscriptionService) = synchronized(lock) { shown.getOrPut(service) { MutableStateFlow(null) } }
+
     /** The field changed: save it once the typing pauses. A blank key removes the stored one. */
     fun typed(service: TranscriptionService, key: String) = synchronized(lock) {
         unsaved[service] = key
+        shownFlow(service).value = key
         pending.remove(service)?.cancel()
         pending[service] = scope.launch {
             delay(delayMs)
@@ -67,7 +81,11 @@ class CloudKeySaver(
      */
     suspend fun load(service: TranscriptionService): String? {
         synchronized(lock) { unsaved[service] }?.let { return it }
-        return scope.async { synchronized(lock) { unsaved[service] } ?: read(service) }.await()
+        return scope.async {
+            val stored = synchronized(lock) { unsaved[service] } ?: read(service)
+            // Published on the save queue, so no save lands between the read and this; a key typed during the read wins.
+            synchronized(lock) { (unsaved[service] ?: stored).also { shownFlow(service).value = it.orEmpty() } }
+        }.await()
     }
 
     private fun save(service: TranscriptionService) {
