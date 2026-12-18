@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import com.baba.callvault.data.settings.OpenRouterSettings
 import com.baba.callvault.data.transcripts.db.CallSummaryEntry
 import com.baba.callvault.data.transcripts.db.TranscriptDatabase
 import com.baba.callvault.summary.CallSummary
@@ -27,6 +28,8 @@ import com.baba.callvault.summary.SummaryScheduler
 import com.baba.callvault.summary.SummaryWorker
 import com.baba.callvault.transcription.HeavyModelPermit
 import com.baba.callvault.transcription.TranscriptionControl
+import com.baba.callvault.transcription.cloud.CloudError
+import com.baba.callvault.transcription.model.ModelRepository
 import com.baba.callvault.transcription.model.ModelDownloadWorker
 import com.baba.callvault.transcription.model.ModelTransferWorker
 import kotlinx.coroutines.Dispatchers
@@ -158,7 +161,14 @@ private fun isRetryableEnd(info: WorkInfo): Boolean {
         (error == SummaryWorker.ERROR_NO_SUMMARY && reason != null)
 }
 
-private suspend fun cardStateFor(
+/** A queued summary waits for Wi-Fi only when OpenRouter writes it and mobile data is not allowed for summaries. */
+private fun waitsForWifi(state: WorkInfo.State?, cloud: Boolean, mobileData: Boolean): Boolean =
+    state == WorkInfo.State.ENQUEUED && cloud && !mobileData
+
+/** Whether OpenRouter writes the summary ([SummaryRouting.cloudHost]). Off the main thread: the key is read through the Keystore. */
+private suspend fun cloudInUse(context: Context): Boolean = withContext(Dispatchers.IO) { SummaryRouting.cloudHost(context) != null }
+
+internal suspend fun cardStateFor(
     context: Context,
     displayName: String,
     stored: CallSummaryEntry?,
@@ -166,24 +176,34 @@ private suspend fun cardStateFor(
 ): SummaryCardState {
     val running = isPending(info?.state)
     return when {
-        running -> SummaryCardState.Running(SummaryScheduler.percentOf(info!!.progress) ?: 0)
+        running -> {
+            val cloud = cloudInUse(context)
+            val mobileData = cloud && withContext(Dispatchers.IO) { OpenRouterSettings(context).summaryMobileData }
+            SummaryCardState.Running(
+                SummaryScheduler.percentOf(info!!.progress) ?: 0,
+                cloud = cloud,
+                waitingForWifi = waitsForWifi(info.state, cloud, mobileData),
+            )
+        }
 
         stored != null -> {
             val parsed = withContext(Dispatchers.Default) { CallSummary.parse(stored.document) }
             // A row that will not parse is not a summary. Offering to write another is more
             // use than rendering a card with nothing in it.
-            parsed?.let { SummaryCardState.Ready(it) } ?: SummaryCardState.Offered
+            parsed?.let { SummaryCardState.Ready(it) } ?: SummaryCardState.Offered(cloud = cloudInUse(context))
         }
 
-        info?.state == WorkInfo.State.FAILED && !isRetryableEnd(info) -> SummaryCardState.Failed
+        info?.state == WorkInfo.State.FAILED && !isRetryableEnd(info) -> {
+            val kind = info.outputData.getString(SummaryWorker.KEY_CLOUD_KIND)?.let { k -> CloudError.Kind.entries.firstOrNull { it.name == k } }
+            SummaryCardState.Failed(cloud = cloudInUse(context), cloudKind = kind)
+        }
 
         else -> {
             // OpenRouter set up counts as installed: a cloud summary needs no download.
-            val installed = withContext(Dispatchers.IO) {
-                SummaryRouting.isReady(context)
-            }
+            val cloud = cloudInUse(context)
+            val installed = cloud || withContext(Dispatchers.IO) { ModelRepository.isInstalled(context, SummaryModel.DEFAULT) }
             val blocker = SummaryQueue.blockerFor(context, displayName, installed)
-            if (blocker == null) SummaryCardState.Offered else SummaryCardState.Blocked(blocker)
+            if (blocker == null) SummaryCardState.Offered(cloud = cloud) else SummaryCardState.Blocked(blocker)
         }
     }
 }

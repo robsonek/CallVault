@@ -58,6 +58,7 @@ import com.baba.callvault.summary.CallSummary
 import com.baba.callvault.data.settings.FreezeTapRequests
 import com.baba.callvault.data.settings.FrozenConsumer
 import com.baba.callvault.summary.SummaryBlocker
+import com.baba.callvault.transcription.cloud.CloudError
 
 /** What the summary area of the playback screen is showing. */
 sealed interface SummaryCardState {
@@ -68,17 +69,20 @@ sealed interface SummaryCardState {
         val isFoldable: Boolean get() = CollapsePolicy.isLongSummary(summary)
     }
 
-    /** No summary, and one can be asked for. */
-    data object Offered : SummaryCardState
+    /** No summary, and one can be asked for. [cloud]: OpenRouter would write it, so the card does not say "on your phone". */
+    data class Offered(val cloud: Boolean = false) : SummaryCardState
 
-    /** Being written right now. */
-    data class Running(val percent: Int) : SummaryCardState
+    /**
+     * Being written right now. [cloud]: by OpenRouter. [waitingForWifi]: queued for OpenRouter until the phone is on Wi-Fi (mobile
+     * data is not allowed for summaries), so the card says why it has not started.
+     */
+    data class Running(val percent: Int, val cloud: Boolean = false, val waitingForWifi: Boolean = false) : SummaryCardState
 
     /** No summary and one cannot be asked for yet. */
     data class Blocked(val reason: SummaryBlocker) : SummaryCardState
 
-    /** The last attempt produced nothing usable. */
-    data object Failed : SummaryCardState
+    /** The last attempt produced nothing usable. [cloudKind]: why OpenRouter refused it, when it did; [cloud] as in [Offered]. */
+    data class Failed(val cloud: Boolean = false, val cloudKind: CloudError.Kind? = null) : SummaryCardState
 }
 
 /**
@@ -108,7 +112,7 @@ fun SummaryCard(
     modifier: Modifier = Modifier
 ) {
     // Asking for a summary is the icon in the player box now, so with nothing to show there is no card.
-    if (state == SummaryCardState.Offered) return
+    if (state is SummaryCardState.Offered) return
 
     CvCard(modifier = modifier, contentPadding = PaddingValues(16.dp)) {
         Header()
@@ -129,12 +133,12 @@ fun SummaryCard(
                     }
                 }
             }
-            SummaryCardState.Offered -> Unit // returned above
+            is SummaryCardState.Offered -> Unit // returned above
             is SummaryCardState.Running -> {
                 RunningRow(state.percent, onStop)
-                // The cost, where someone waiting on it is looking.
+                // The cost, where someone waiting on it is looking; queued for OpenRouter off Wi-Fi, why it has not started.
                 Spacer(Modifier.height(6.dp))
-                Explanation(stringResource(R.string.summary_card_create_subtitle))
+                Explanation(stringResource(if (state.waitingForWifi) R.string.summary_model_waiting else whereTextOf(state.cloud)))
             }
             is SummaryCardState.Blocked -> {
                 Explanation(stringResource(reasonTextOf(state.reason)))
@@ -152,12 +156,12 @@ fun SummaryCard(
                     }
                 }
             }
-            SummaryCardState.Failed -> {
-                Explanation(stringResource(R.string.summary_card_failed))
+            is SummaryCardState.Failed -> {
+                Explanation(stringResource(failedTextOf(state.cloudKind)))
                 Spacer(Modifier.height(4.dp))
                 ActionRow(
                     label = stringResource(R.string.summary_card_create),
-                    supporting = stringResource(R.string.summary_card_create_subtitle),
+                    supporting = stringResource(whereTextOf(state.cloud)),
                     onClick = onCreate
                 )
             }
@@ -239,10 +243,10 @@ fun SummarySheetStrip(
             }
 
             // Asking for one lives in the page's ⋮ menu now: here it read as a line of the transcript.
-            SummaryCardState.Offered -> Unit
+            is SummaryCardState.Offered -> Unit
 
             // Still said, so a summary that came back empty is not a mystery; trying again is in the menu.
-            SummaryCardState.Failed -> Explanation(stringResource(R.string.summary_card_failed))
+            is SummaryCardState.Failed -> Explanation(stringResource(failedTextOf(state.cloudKind)))
 
             is SummaryCardState.Running -> RunningRow(state.percent, onStop)
 
@@ -311,7 +315,7 @@ fun SummaryActionButton(
             return@Box
         }
         val ready = state is SummaryCardState.Ready
-        val failed = state == SummaryCardState.Failed
+        val failed = state is SummaryCardState.Failed
         val blocked = state is SummaryCardState.Blocked
         // What state the control is in, said once, instead of leaving TalkBack with one label for
         // five different situations.
@@ -322,8 +326,9 @@ fun SummaryActionButton(
                 )
             } else null
             is SummaryCardState.Blocked -> stringResource(reasonTextOf(state.reason))
-            SummaryCardState.Failed -> stringResource(R.string.summary_card_failed)
-            else -> stringResource(R.string.summary_card_create_subtitle)
+            is SummaryCardState.Failed -> stringResource(failedTextOf(state.cloudKind))
+            is SummaryCardState.Offered -> stringResource(whereTextOf(state.cloud))
+            is SummaryCardState.Running -> null // returned above
         }
         IconButton(
             // Blocked stays tappable: it takes you to the card, which says why and what to do.
@@ -521,6 +526,17 @@ private fun Explanation(text: String) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
+}
+
+/** Where the summary is written, said under Summarise and while it runs: never "on your phone" when OpenRouter writes it. */
+private fun whereTextOf(cloud: Boolean): Int = if (cloud) R.string.summary_where_openrouter else R.string.summary_card_create_subtitle
+
+/** Why the last summary failed: an OpenRouter refusal in the words of the Settings Test button, else the plain failure. */
+private fun failedTextOf(kind: CloudError.Kind?): Int = when (kind) {
+    null -> R.string.summary_card_failed
+    CloudError.Kind.BAD_KEY -> R.string.transcription_cloud_test_bad_key
+    CloudError.Kind.RETRY_LATER -> R.string.transcription_cloud_test_unreachable
+    else -> R.string.transcription_cloud_test_refused
 }
 
 /** Why it cannot be summarised, in words the user can act on. */

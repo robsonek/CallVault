@@ -288,7 +288,7 @@ private fun CloudServiceDetails(service: TranscriptionService, preferences: AppP
                         withContext(Dispatchers.IO) { HttpOkRequeue.oneNow(context, ask.origin, ask.isPrivate) }
                     }
                     httpWaiting = null
-                    val endpoint = CloudEndpoint.resolve(service, baseUrl, model)
+                    val endpoint = testEndpoint(service, baseUrl, model, openRouterModel)
                     if (ask.forTest && endpoint != null && CloudConsent.originIs(endpoint, ask.origin)) {
                         startTest(endpoint, keySaver.current(service).value.orEmpty(), askFirst = false, pinnedOrigin = ask.origin.takeIf { ask.networkKey == null })
                     }
@@ -361,7 +361,7 @@ private fun CloudServiceDetails(service: TranscriptionService, preferences: AppP
                 enabled = test != TestState.RUNNING,
                 onClick = {
                     val typed = keySaver.current(service).value.orEmpty()
-                    val endpoint = CloudEndpoint.resolve(service, baseUrl, model)
+                    val endpoint = testEndpoint(service, baseUrl, model, openRouterModel)
                     test = when {
                         endpoint == null -> TestState.INCOMPLETE
                         typed.isBlank() -> TestState.NO_KEY
@@ -375,11 +375,7 @@ private fun CloudServiceDetails(service: TranscriptionService, preferences: AppP
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 ),
             ) {
-                Text(
-                    stringResource(
-                        if (test == TestState.RUNNING) R.string.transcription_cloud_testing else R.string.transcription_cloud_test
-                    )
-                )
+                Text(stringResource(if (test == TestState.RUNNING) R.string.transcription_cloud_testing else R.string.transcription_cloud_test))
             }
             Spacer(Modifier.width(12.dp))
             test?.takeIf { it != TestState.RUNNING }?.let { TestResultText(it, Modifier.weight(1f)) }
@@ -471,6 +467,10 @@ private const val TAG = "CV:CloudSettings"
 
 /** How long after the last keystroke the http address is classified (a name lookup, bounded to 2 s). */
 private const val HTTP_STATUS_DEBOUNCE_MS = 600L
+
+/** Where Test sends its second of silence: for OpenRouter the model picked above it, never the preset's. */
+internal fun testEndpoint(service: TranscriptionService, baseUrl: String, model: String, openRouterModel: String?): CloudEndpoint? =
+    CloudEndpoint.resolve(service, baseUrl, model, openRouterModel = openRouterModel)
 
 /** The http question is answered only for the address it was asked about (checklist Q9). */
 private object CloudConsent {

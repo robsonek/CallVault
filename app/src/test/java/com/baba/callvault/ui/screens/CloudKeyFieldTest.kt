@@ -12,9 +12,12 @@ import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -82,6 +85,26 @@ class CloudKeyFieldTest {
         assertEquals("sk-or-new", edited.replace("2", ""))
         rule.waitUntil(WAIT_MS) { fieldText(0) == edited }
         assertEquals(edited, saver.current(TranscriptionService.OPENROUTER).value)
+    }
+
+    @Test
+    fun `a restored page shows the key hidden again`() {
+        store[TranscriptionService.OPENROUTER] = "sk-or-secret"
+        val restoration = StateRestorationTester(rule)
+        restoration.setContent {
+            CallVaultTheme(darkTheme = false) { CloudKeyField(TranscriptionService.OPENROUTER, keySaver = saver) }
+        }
+        val show = context.getString(R.string.transcription_cloud_key_show)
+        val hide = context.getString(R.string.transcription_cloud_key_hide)
+        rule.onNodeWithContentDescription(show).performClick()
+        rule.waitUntil(WAIT_MS) { fieldText(0) == "sk-or-secret" }
+        rule.onNodeWithContentDescription(hide).assertExists()
+
+        // Rotation, or the process coming back: the page must not open with the key in clear.
+        restoration.emulateSavedInstanceStateRestore()
+
+        rule.onNodeWithContentDescription(show).assertExists()
+        rule.onAllNodesWithContentDescription(hide).assertCountEquals(0)
     }
 
     private companion object {

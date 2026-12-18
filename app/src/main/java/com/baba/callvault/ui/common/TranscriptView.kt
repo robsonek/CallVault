@@ -880,7 +880,7 @@ private fun TranscriptPageMenu(
     onSummarise: () -> Unit,
     onTranscribeAgain: (() -> Unit)?,
 ) {
-    val canSummarise = summaryState == SummaryCardState.Offered || summaryState == SummaryCardState.Failed
+    val canSummarise = summaryState is SummaryCardState.Offered || summaryState is SummaryCardState.Failed
     if (!canSummarise && onTranscribeAgain == null) return
     var open by remember { mutableStateOf(false) }
     Box {

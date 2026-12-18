@@ -31,7 +31,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -63,7 +62,8 @@ internal fun CloudKeyField(
 ) {
     DisposableEffect(service, keySaver) { onDispose { keySaver.flush() } }
     var key by remember(service) { mutableStateOf<String?>(null) }
-    var keyVisible by rememberSaveable(service) { mutableStateOf(false) }
+    // Not saveable: a page restored after rotation or a process death shows the key hidden again.
+    var keyVisible by remember(service) { mutableStateOf(false) }
     val changed by rememberUpdatedState(onChange)
     LaunchedEffect(service, keySaver) {
         // Through the saver: a key still being saved wins over the store, and a load that lands after typing began leaves it alone.

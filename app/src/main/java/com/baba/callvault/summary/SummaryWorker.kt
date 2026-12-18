@@ -93,6 +93,9 @@ class SummaryWorker(
     override suspend fun getForegroundInfo(): ForegroundInfo =
         HeavyWorkNotification.forWork(applicationContext, R.string.heavy_work_summarising)
 
+    /** Why OpenRouter refused this run's summary, when it did: kept for the failure's output ([KEY_CLOUD_KIND]). */
+    private var cloudRefusal: CloudError.Kind? = null
+
     /** What the checks before the notification decided. */
     private sealed interface Preflight {
         /** [cloud] is the OpenRouter host when the summary is written there ([modelPath] is then empty), else null. */
@@ -320,6 +323,7 @@ class SummaryWorker(
                 // nothing stored, no outcome, so resultFor ends it as failure(no-summary), never a retry.
                 val what = if (it is CloudError) "OpenRouter ${it.kind}${it.httpStatus?.let { s -> " (HTTP $s)" }.orEmpty()}" else it.javaClass.simpleName
                 AppLogger.w(TAG, "Summarising failed: $what")
+                if (it is CloudError) cloudRefusal = it.kind
             }.getOrNull()
         } finally {
             ticker.cancel()
@@ -339,7 +343,7 @@ class SummaryWorker(
      * | the store failed after the generation | retry on the back-off only (STORE_WRITE_FAILED, no kick); at [MAX_STORE_FAILURES] for the recording, `failure(no-summary)`, reason "store unreadable" |
      * | a newer stamp at the store | `failure(no-summary)`, reason "deleted after request" |
      * | none, nothing parsed | `failure(no-summary)`, which fails only this recording |
-     * | none, a [CloudError] thrown out of the run (no outcome) | `failure(no-summary)`: the card shows Failed; never a retry, each try is a paid request |
+     * | none, a [CloudError] thrown out of the run (no outcome) | `failure(no-summary)` + [KEY_CLOUD_KIND]: the card shows Failed and why; never a retry, each try is a paid request |
      */
     private suspend fun resultFor(displayName: String, stored: Boolean, runner: SummaryRunner, requestSeq: Long): Result? {
         if (stored) {
@@ -364,7 +368,9 @@ class SummaryWorker(
                     noSummary(REASON_STORE_UNREADABLE)
                 } else null
             // Nothing parsed, or a cloud refusal (a CloudError leaves no outcome): terminal for this recording, never a retry.
-            else -> Result.failure(workDataOf(KEY_ERROR to ERROR_NO_SUMMARY))
+            else -> Result.failure(
+                cloudRefusal?.let { workDataOf(KEY_ERROR to ERROR_NO_SUMMARY, KEY_CLOUD_KIND to it.name) } ?: workDataOf(KEY_ERROR to ERROR_NO_SUMMARY)
+            )
         }
     }
 
@@ -449,6 +455,12 @@ class SummaryWorker(
         const val REASON_DELETED_AFTER_REQUEST = "deleted after request"
         const val REASON_UNCONFIRMED = "unconfirmed"
         const val REASON_STORE_UNREADABLE = "store unreadable"
+
+        /**
+         * Why OpenRouter refused a cloud summary (a [CloudError.Kind] name), on a `failure(no-summary)`, so the card can say it.
+         * Never under [KEY_REASON]: a reason makes the card offer a fresh summary instead of showing the failure.
+         */
+        const val KEY_CLOUD_KIND = "cloudKind"
 
         /** A recording whose store failed after its generation this many times ends with a reason, never another run. */
         const val MAX_STORE_FAILURES = 2

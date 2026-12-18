@@ -124,7 +124,8 @@ class CloudTranscriptionClient(private val http: HttpPoster = UrlConnectionPoste
             }
         }
         val result = runCatching { VerboseJsonParser.read(body) }.getOrNull() ?: return TestOutcome.REFUSED
-        return if (result.hasSegmentsField) TestOutcome.WORKS else TestOutcome.NO_TIMINGS
+        // Either timing key: a model that times words only answers a second of silence with `words` and no `segments`.
+        return if (result.hasSegmentsField || result.hasWordsField) TestOutcome.WORKS else TestOutcome.NO_TIMINGS
     }
 
     private fun send(

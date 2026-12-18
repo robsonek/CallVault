@@ -24,6 +24,7 @@ import com.baba.callvault.transcription.RunKind
 import com.baba.callvault.transcription.RunToken
 import com.baba.callvault.transcription.RunYield
 import com.baba.callvault.transcription.TranscriptionDeferrals
+import com.baba.callvault.transcription.cloud.CloudError
 import com.baba.callvault.transcription.cloud.HttpPoster
 import com.baba.callvault.transcription.cloud.HttpReply
 import java.io.IOException
@@ -149,30 +150,34 @@ class SummaryWorkerCloudTest {
 
     @Test
     fun `a refused key fails the card and is never retried`() = runBlocking {
-        assertFailsOnce(Chat { HttpReply(401, "", errorBody = """{"error":{"message":"No auth credentials found"}}""") })
+        assertFailsOnce(Chat { HttpReply(401, "", errorBody = """{"error":{"message":"No auth credentials found"}}""") }, CloudError.Kind.BAD_KEY)
     }
 
     @Test
     fun `a model OpenRouter no longer has fails the card and is never retried`() = runBlocking {
-        assertFailsOnce(Chat { HttpReply(404, "", errorBody = """{"error":{"message":"No endpoints found"}}""") })
-        assertFailsOnce(Chat { HttpReply(400, "", errorBody = """{"error":{"message":"not a valid model ID"}}""") })
+        assertFailsOnce(Chat { HttpReply(404, "", errorBody = """{"error":{"message":"No endpoints found"}}""") }, CloudError.Kind.REJECTED)
+        assertFailsOnce(Chat { HttpReply(400, "", errorBody = """{"error":{"message":"not a valid model ID"}}""") }, CloudError.Kind.REJECTED)
     }
 
     @Test
     fun `no connection fails the card too, never a paid retry loop`() = runBlocking {
-        assertFailsOnce(Chat { throw IOException("Unable to resolve host") })
-        assertFailsOnce(Chat { HttpReply(503, "", retryAfter = "30") })
+        assertFailsOnce(Chat { throw IOException("Unable to resolve host") }, CloudError.Kind.RETRY_LATER)
+        assertFailsOnce(Chat { HttpReply(503, "", retryAfter = "30") }, CloudError.Kind.RETRY_LATER)
     }
 
-    /** One request, then `failure(no-summary)` with no reason (the card's Failed), nothing stored, and the chosen model kept. */
-    private suspend fun assertFailsOnce(chat: Chat) {
+    /**
+     * One request, then `failure(no-summary)` with no reason (the card's Failed) and the refusal's [kind] for the card to name,
+     * nothing stored, and the chosen model kept.
+     */
+    private suspend fun assertFailsOnce(chat: Chat, kind: CloudError.Kind) {
         OpenRouterSettings(context).summaryModel = MODEL
         useCloud(chat)
         val worker = SummaryTestKit.worker(context, CALL)
 
         val result = worker.doWork()
 
-        assertEquals(ListenableWorker.Result.failure(workDataOf(SummaryWorker.KEY_ERROR to SummaryWorker.ERROR_NO_SUMMARY)), result)
+        val output = workDataOf(SummaryWorker.KEY_ERROR to SummaryWorker.ERROR_NO_SUMMARY, SummaryWorker.KEY_CLOUD_KIND to kind.name)
+        assertEquals(ListenableWorker.Result.failure(output), result)
         assertEquals("one request, no retry inside the run", 1, chat.posts)
         assertNull("a refusal was recorded as a deferral", TranscriptionDeferrals.summaryLastCause(context, worker.id))
         assertNull(TranscriptDatabase.get(context).summaryDao().summary(CALL))

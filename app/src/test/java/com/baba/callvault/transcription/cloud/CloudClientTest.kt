@@ -176,6 +176,28 @@ class CloudClientTest {
         assertEquals(CloudTranscriptionClient.TestOutcome.REFUSED, outcome(HttpReply(404, "")))
     }
 
+    @Test
+    fun `the test button counts a words key as timings too`() {
+        // A model that times words only answers a second of silence with an empty words list and no segments key.
+        fun outcome(reply: HttpReply) = CloudTranscriptionClient { _, _, _ -> reply }.test(groq, "k")
+        assertEquals(CloudTranscriptionClient.TestOutcome.WORKS, outcome(HttpReply(200, """{"text":"","words":[]}""")))
+        assertEquals(CloudTranscriptionClient.TestOutcome.WORKS, outcome(HttpReply(200, """{"text":"","segments":[],"words":[]}""")))
+        assertEquals(CloudTranscriptionClient.TestOutcome.NO_TIMINGS, outcome(HttpReply(200, """{"text":"","words":null}""")))
+    }
+
+    @Test
+    fun `the parser says which timing keys came back`() {
+        val wordsOnly = VerboseJsonParser.read("""{"text":"","words":[]}""")
+        assertFalse(wordsOnly.hasSegmentsField)
+        assertTrue(wordsOnly.hasWordsField)
+        val segmentsOnly = VerboseJsonParser.read("""{"text":"","segments":[]}""")
+        assertTrue(segmentsOnly.hasSegmentsField)
+        assertFalse(segmentsOnly.hasWordsField)
+        val neither = VerboseJsonParser.read("""{"text":""}""")
+        assertFalse(neither.hasSegmentsField)
+        assertFalse(neither.hasWordsField)
+    }
+
     private fun assertNoSegments(body: String) {
         try {
             VerboseJsonParser.segments(body, "Groq")

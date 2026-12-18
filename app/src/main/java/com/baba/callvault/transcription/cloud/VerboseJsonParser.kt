@@ -31,20 +31,24 @@ object VerboseJsonParser {
      *
      * @param hasSegmentsField whether the response carried a `segments` array at all — the Test
      *   button's question, since one second of silence rightly yields an empty one.
+     * @param hasWordsField the same for a `words` array: a model that times words only answers silence with an empty one.
      */
     data class Result(
         val segments: List<TranscriptSegment>,
         val hasSegmentsField: Boolean,
         val text: String,
         val words: List<WordLines.Word> = emptyList(),
+        val hasWordsField: Boolean = false,
     )
 
     /** Parses without judging; throws [JSONException] on a body that is not a JSON object. */
     fun read(body: String): Result {
         val json = JSONObject(body)
         val text = json.optString("text", "").trim()
-        val words = readWords(json.optJSONArray("words"))
-        val array: JSONArray = json.optJSONArray("segments") ?: return Result(emptyList(), false, text, words)
+        val wordArray = json.optJSONArray("words")
+        val words = readWords(wordArray)
+        val hasWords = wordArray != null
+        val array: JSONArray = json.optJSONArray("segments") ?: return Result(emptyList(), false, text, words, hasWords)
         val segments = (0 until array.length()).mapNotNull { i ->
             val item = array.optJSONObject(i) ?: return@mapNotNull null
             val segmentText = item.optString("text", "").trim()
@@ -59,7 +63,7 @@ object VerboseJsonParser {
                 text = segmentText,
             )
         }
-        return Result(segments, hasSegmentsField = true, text = text, words = words)
+        return Result(segments, hasSegmentsField = true, text = text, words = words, hasWordsField = hasWords)
     }
 
     private fun readWords(array: JSONArray?): List<WordLines.Word> {
