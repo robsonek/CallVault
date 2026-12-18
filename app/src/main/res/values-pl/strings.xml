@@ -778,7 +778,7 @@
     <string name="transcription_where_on_device">Na tym telefonie</string>
     <string name="transcription_where_on_device_desc">Prywatnie. Wolniej: ok. 1,5 min na minutę rozmowy.</string>
     <string name="transcription_where_groq_desc">Szybko: zwykle kilka sekund na rozmowę.</string>
-    <string name="transcription_where_openrouter_desc">Jeden klucz do wielu usług. Microsoft MAI-Transcribe.</string>
+    <string name="transcription_where_openrouter_desc">Jeden klucz do wielu usług.</string>
     <string name="transcription_where_custom">Własny (zaawansowane)</string>
     <string name="transcription_where_custom_desc">Dowolny serwer zgodny z OpenAI.</string>
     <string name="transcription_where_custom_service">twój serwer</string>

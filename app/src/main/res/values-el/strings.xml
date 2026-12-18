@@ -908,7 +908,7 @@
     <string name="transcription_where_on_device">Σε αυτό το τηλέφωνο</string>
     <string name="transcription_where_on_device_desc">Ιδιωτικό. Πιο αργό: περίπου 1,5 λεπτό ανά λεπτό κλήσης.</string>
     <string name="transcription_where_groq_desc">Γρήγορο: συνήθως δευτερόλεπτα ανά κλήση.</string>
-    <string name="transcription_where_openrouter_desc">Ένα κλειδί για πολλές υπηρεσίες. Microsoft MAI-Transcribe.</string>
+    <string name="transcription_where_openrouter_desc">Ένα κλειδί για πολλές υπηρεσίες.</string>
     <string name="transcription_where_custom">Προσαρμοσμένο (για προχωρημένους)</string>
     <string name="transcription_where_custom_desc">Οποιοσδήποτε διακομιστής συμβατός με OpenAI.</string>
     <string name="transcription_where_custom_service">διακομιστή σας</string>

@@ -754,7 +754,7 @@
     <string name="transcription_where_on_device">Ezen a telefonon</string>
     <string name="transcription_where_on_device_desc">Privát. Lassabb: a hívás minden percére kb. 1,5 perc.</string>
     <string name="transcription_where_groq_desc">Gyors: általában hívásonként néhány másodperc.</string>
-    <string name="transcription_where_openrouter_desc">Egy kulcs sok szolgáltatáshoz. Microsoft MAI-Transcribe.</string>
+    <string name="transcription_where_openrouter_desc">Egy kulcs sok szolgáltatáshoz.</string>
     <string name="transcription_where_custom">Egyéni (haladó)</string>
     <string name="transcription_where_custom_desc">Bármely OpenAI-kompatibilis szerver.</string>
     <string name="transcription_where_custom_service">saját szerver</string>

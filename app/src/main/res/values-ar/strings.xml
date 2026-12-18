@@ -794,7 +794,7 @@
     <string name="transcription_where_on_device">على هذا الهاتف</string>
     <string name="transcription_where_on_device_desc">خاص. أبطأ: نحو دقيقة ونصف لكل دقيقة من المكالمة.</string>
     <string name="transcription_where_groq_desc">سريع: عادةً ثوانٍ لكل مكالمة.</string>
-    <string name="transcription_where_openrouter_desc">مفتاح واحد لخدمات كثيرة. Microsoft MAI-Transcribe.</string>
+    <string name="transcription_where_openrouter_desc">مفتاح واحد لخدمات كثيرة.</string>
     <string name="transcription_where_custom">مخصص (متقدم)</string>
     <string name="transcription_where_custom_desc">أي خادم متوافق مع OpenAI.</string>
     <string name="transcription_where_custom_service">خادمك</string>

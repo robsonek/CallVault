@@ -657,7 +657,7 @@
     <string name="transcription_where_on_device">এই ফোনে</string>
     <string name="transcription_where_on_device_desc">ব্যক্তিগত। ধীর: কলের প্রতি মিনিটে প্রায় 1.5 মিনিট।</string>
     <string name="transcription_where_groq_desc">দ্রুত: সাধারণত প্রতি কলে কয়েক সেকেন্ড।</string>
-    <string name="transcription_where_openrouter_desc">অনেক সার্ভিসের জন্য একটি কী। Microsoft MAI-Transcribe।</string>
+    <string name="transcription_where_openrouter_desc">অনেক সার্ভিসের জন্য একটি কী।</string>
     <string name="transcription_where_custom">কাস্টম (উন্নত)</string>
     <string name="transcription_where_custom_desc">যেকোনো OpenAI-সামঞ্জস্যপূর্ণ সার্ভার।</string>
     <string name="transcription_where_custom_service">আপনার সার্ভার</string>

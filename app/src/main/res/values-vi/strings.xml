@@ -753,7 +753,7 @@
     <string name="transcription_where_on_device">Trên điện thoại này</string>
     <string name="transcription_where_on_device_desc">Riêng tư. Chậm hơn: khoảng 1,5 phút cho mỗi phút gọi.</string>
     <string name="transcription_where_groq_desc">Nhanh: thường chỉ vài giây mỗi cuộc gọi.</string>
-    <string name="transcription_where_openrouter_desc">Một khóa cho nhiều dịch vụ. Microsoft MAI-Transcribe.</string>
+    <string name="transcription_where_openrouter_desc">Một khóa cho nhiều dịch vụ.</string>
     <string name="transcription_where_custom">Tùy chỉnh (nâng cao)</string>
     <string name="transcription_where_custom_desc">Bất kỳ máy chủ nào tương thích OpenAI.</string>
     <string name="transcription_where_custom_service">máy chủ của bạn</string>

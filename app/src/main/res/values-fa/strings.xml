@@ -847,7 +847,7 @@
     <string name="transcription_where_on_device">روی همین گوشی</string>
     <string name="transcription_where_on_device_desc">خصوصی. کندتر: حدود یک دقیقه و نیم برای هر دقیقه تماس.</string>
     <string name="transcription_where_groq_desc">سریع: معمولاً چند ثانیه برای هر تماس.</string>
-    <string name="transcription_where_openrouter_desc">یک کلید برای سرویس‌های زیاد. Microsoft MAI-Transcribe.</string>
+    <string name="transcription_where_openrouter_desc">یک کلید برای سرویس‌های زیاد.</string>
     <string name="transcription_where_custom">سفارشی (پیشرفته)</string>
     <string name="transcription_where_custom_desc">هر سرور سازگار با OpenAI.</string>
     <string name="transcription_where_custom_service">سرور شما</string>

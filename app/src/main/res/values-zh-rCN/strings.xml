@@ -752,7 +752,7 @@
     <string name="transcription_where_on_device">在这部手机上</string>
     <string name="transcription_where_on_device_desc">私密。较慢：每分钟通话约需 1.5 分钟。</string>
     <string name="transcription_where_groq_desc">快速：通常每通电话只需几秒。</string>
-    <string name="transcription_where_openrouter_desc">一个密钥即可使用多种服务。Microsoft MAI-Transcribe。</string>
+    <string name="transcription_where_openrouter_desc">一个密钥即可使用多种服务。</string>
     <string name="transcription_where_custom">自定义（高级）</string>
     <string name="transcription_where_custom_desc">任何兼容 OpenAI 的服务器。</string>
     <string name="transcription_where_custom_service">你的服务器</string>

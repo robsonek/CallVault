@@ -754,7 +754,7 @@
     <string name="transcription_where_on_device">En este teléfono</string>
     <string name="transcription_where_on_device_desc">Privado. Más lento: unos 1,5 min por minuto de llamada.</string>
     <string name="transcription_where_groq_desc">Rápido: normalmente segundos por llamada.</string>
-    <string name="transcription_where_openrouter_desc">Una clave para muchos servicios. Microsoft MAI-Transcribe.</string>
+    <string name="transcription_where_openrouter_desc">Una clave para muchos servicios.</string>
     <string name="transcription_where_custom">Personalizado (avanzado)</string>
     <string name="transcription_where_custom_desc">Cualquier servidor compatible con OpenAI.</string>
     <string name="transcription_where_custom_service">tu servidor</string>

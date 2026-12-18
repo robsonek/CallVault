@@ -776,7 +776,7 @@
     <string name="transcription_where_on_device">На этом телефоне</string>
     <string name="transcription_where_on_device_desc">Конфиденциально. Медленнее: около 1,5 мин на минуту звонка.</string>
     <string name="transcription_where_groq_desc">Быстро: обычно секунды на звонок.</string>
-    <string name="transcription_where_openrouter_desc">Один ключ для многих сервисов. Microsoft MAI-Transcribe.</string>
+    <string name="transcription_where_openrouter_desc">Один ключ для многих сервисов.</string>
     <string name="transcription_where_custom">Свой сервер (для опытных)</string>
     <string name="transcription_where_custom_desc">Любой сервер, совместимый с OpenAI.</string>
     <string name="transcription_where_custom_service">ваш сервер</string>

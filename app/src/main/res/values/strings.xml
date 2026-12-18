@@ -850,7 +850,7 @@
     <string name="transcription_where_on_device">On this phone</string>
     <string name="transcription_where_on_device_desc">Private. Slower: about 1.5 min per minute of call.</string>
     <string name="transcription_where_groq_desc">Fast: usually seconds per call.</string>
-    <string name="transcription_where_openrouter_desc">One key for many services. Microsoft MAI-Transcribe.</string>
+    <string name="transcription_where_openrouter_desc">One key for many services.</string>
     <string name="transcription_where_custom">Custom (advanced)</string>
     <string name="transcription_where_custom_desc">Any OpenAI-compatible server.</string>
     <string name="transcription_where_custom_service">your server</string>

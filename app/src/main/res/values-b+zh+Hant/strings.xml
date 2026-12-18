@@ -716,7 +716,7 @@
     <string name="transcription_where_on_device">在這部手機上</string>
     <string name="transcription_where_on_device_desc">私密。較慢：每分鐘通話約需 1.5 分鐘。</string>
     <string name="transcription_where_groq_desc">快速：通常每通電話只需幾秒。</string>
-    <string name="transcription_where_openrouter_desc">一個金鑰即可使用多種服務。Microsoft MAI-Transcribe。</string>
+    <string name="transcription_where_openrouter_desc">一個金鑰即可使用多種服務。</string>
     <string name="transcription_where_custom">自訂（高階）</string>
     <string name="transcription_where_custom_desc">任何相容 OpenAI 的伺服器。</string>
     <string name="transcription_where_custom_service">你的伺服器</string>

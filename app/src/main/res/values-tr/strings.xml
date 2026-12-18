@@ -726,7 +726,7 @@
     <string name="transcription_where_on_device">Bu telefonda</string>
     <string name="transcription_where_on_device_desc">Gizli. Daha yavaş: arama dakikası başına yaklaşık 1,5 dk.</string>
     <string name="transcription_where_groq_desc">Hızlı: genellikle arama başına saniyeler.</string>
-    <string name="transcription_where_openrouter_desc">Birçok hizmet için tek anahtar. Microsoft MAI-Transcribe.</string>
+    <string name="transcription_where_openrouter_desc">Birçok hizmet için tek anahtar.</string>
     <string name="transcription_where_custom">Özel (gelişmiş)</string>
     <string name="transcription_where_custom_desc">OpenAI uyumlu herhangi bir sunucu.</string>
     <string name="transcription_where_custom_service">sunucunuz</string>
