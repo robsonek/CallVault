@@ -113,6 +113,6 @@ class OpenRouterModelPickerTest {
     }
 
     private companion object {
-        const val WAIT_MS = 5_000L
+        const val WAIT_MS = 30_000L // a cold GitHub runner needed more than 5 s for the first dialog (CI run 50265045695)
     }
 }

@@ -151,6 +151,6 @@ class SummaryServiceRowsTest {
 
     private companion object {
         // The first test in a fork loads Compose and Material classes while it waits: 5 s was measured too tight for it.
-        const val WAIT_MS = 10_000L
+        const val WAIT_MS = 30_000L
     }
 }
