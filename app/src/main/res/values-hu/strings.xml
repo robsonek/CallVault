@@ -662,6 +662,11 @@
     <string name="summary_model_failed_space">Nincs elég szabad hely. Szabadítson fel valamennyit, és próbálja újra.</string>
     <string name="summary_model_failed_verify">A letöltés sérült volt, ezért eldobtuk. Próbálja újra.</string>
     <string name="summary_model_installed">Letöltve és kész</string>
+    <string name="summary_where_title">Hol készüljön az összefoglaló</string>
+    <string name="summary_where_on_device">Ezen a telefonon</string>
+    <string name="summary_where_openrouter">OpenRouter (az Ön kulcsa)</string>
+    <string name="summary_cloud_consent_title">Elküldi a hívások átiratát az OpenRouternek?</string>
+    <string name="summary_cloud_consent_body">Egy hívás összefoglalásakor az átirata az Ön kulcsával az OpenRouterhez és a modell (%1$s) szolgáltatójához kerül, az összefoglaló pedig visszajön erre a telefonra. Az ő adatvédelmi feltételeik érvényesek.</string>
     <string name="summary_model_licence">Az összefoglaló a Google Gemma 4 modellje, az Apache 2.0 licenc alatt. Külön töltődik le, nem a CallVault része.</string>
     <string name="summary_model_resume">Letöltés folytatása</string>
     <string name="summary_model_resume_subtitle">%1$.1f GB letöltve a %2$.1f GB-ból</string>

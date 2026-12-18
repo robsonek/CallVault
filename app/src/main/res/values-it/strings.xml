@@ -663,6 +663,11 @@
     <string name="summary_model_failed_space">Spazio insufficiente. Liberane un po\' e riprova.</string>
     <string name="summary_model_failed_verify">Il download era danneggiato ed è stato eliminato. Riprova.</string>
     <string name="summary_model_installed">Scaricato e pronto</string>
+    <string name="summary_where_title">Dove riassumere</string>
+    <string name="summary_where_on_device">Su questo telefono</string>
+    <string name="summary_where_openrouter">OpenRouter (la tua chiave)</string>
+    <string name="summary_cloud_consent_title">Inviare le trascrizioni delle chiamate a OpenRouter?</string>
+    <string name="summary_cloud_consent_body">Quando una chiamata viene riassunta, la sua trascrizione viene inviata con la tua chiave a OpenRouter e al fornitore di %1$s, e il riepilogo torna su questo telefono. Valgono le loro regole sulla privacy.</string>
     <string name="summary_model_licence">Il generatore di riepiloghi è Gemma 4 di Google, usato con licenza Apache 2.0. Viene scaricato separatamente anziché incluso in CallVault.</string>
     <string name="summary_model_resume">Riprendi il download</string>
     <string name="summary_model_resume_subtitle">%1$.1f GB di %2$.1f GB già scaricati</string>

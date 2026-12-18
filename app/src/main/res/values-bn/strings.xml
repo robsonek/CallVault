@@ -544,6 +544,11 @@
     <string name="summary_model_download_subtitle">%1$.1f GB</string>
     <string name="summary_model_delete">সারাংশকারী মুছুন</string>
     <string name="summary_model_installed">ডাউনলোড হয়েছে, প্রস্তুত</string>
+    <string name="summary_where_title">কোথায় সারাংশ তৈরি হবে</string>
+    <string name="summary_where_on_device">এই ফোনে</string>
+    <string name="summary_where_openrouter">OpenRouter (আপনার কী)</string>
+    <string name="summary_cloud_consent_title">কলের ট্রান্সক্রিপ্ট OpenRouter-এ পাঠাবেন?</string>
+    <string name="summary_cloud_consent_body">কোনো কলের সারাংশ তৈরি হলে তার ট্রান্সক্রিপ্ট আপনার কী দিয়ে OpenRouter-এ এবং %1$s-এর প্রদানকারীর কাছে পাঠানো হয়, আর সারাংশ এই ফোনে ফিরে আসে। তাদের গোপনীয়তার শর্ত প্রযোজ্য।</string>
     <string name="summary_model_downloading">ডাউনলোড হচ্ছে… %1$d%%</string>
     <string name="summary_model_waiting">Wi-Fi-এর অপেক্ষায়</string>
     <string name="mobile_data_download_title">আপনি Wi-Fi-তে নেই</string>

@@ -674,6 +674,11 @@
     <string name="summary_model_failed_space">Недостатньо вільного місця. Звільніть памʼять і повторіть.</string>
     <string name="summary_model_failed_verify">Завантаження пошкоджено та видалено. Спробуйте ще раз.</string>
     <string name="summary_model_installed">Завантажено й готово</string>
+    <string name="summary_where_title">Де створювати підсумки</string>
+    <string name="summary_where_on_device">На цьому телефоні</string>
+    <string name="summary_where_openrouter">OpenRouter (ваш ключ)</string>
+    <string name="summary_cloud_consent_title">Надсилати розшифровки дзвінків до OpenRouter?</string>
+    <string name="summary_cloud_consent_body">Під час створення підсумку дзвінка його розшифровка надсилається з вашим ключем до OpenRouter і постачальнику моделі %1$s, а підсумок повертається на цей телефон. Діють їхні правила конфіденційності.</string>
     <string name="summary_model_licence">Для підсумків використовується модель Gemma 4 від Google за ліцензією Apache 2.0. Її завантажують окремо.</string>
     <string name="summary_model_resume">Продовжити завантаження</string>
     <string name="summary_model_resume_subtitle">Завантажено %1$.1f із %2$.1f ГБ</string>

@@ -662,6 +662,11 @@
     <string name="summary_model_failed_space">No hay espacio suficiente. Libera algo e inténtalo de nuevo.</string>
     <string name="summary_model_failed_verify">La descarga estaba dañada y se ha descartado. Inténtalo de nuevo.</string>
     <string name="summary_model_installed">Descargado y listo</string>
+    <string name="summary_where_title">Dónde resumir</string>
+    <string name="summary_where_on_device">En este teléfono</string>
+    <string name="summary_where_openrouter">OpenRouter (tu clave)</string>
+    <string name="summary_cloud_consent_title">¿Enviar las transcripciones de las llamadas a OpenRouter?</string>
+    <string name="summary_cloud_consent_body">Al resumir una llamada, su transcripción se envía con tu clave a OpenRouter y al proveedor de %1$s, y el resumen vuelve a este teléfono. Se aplican sus condiciones de privacidad.</string>
     <string name="summary_model_licence">El resumidor es Gemma 4 de Google, utilizado bajo la licencia Apache 2.0. Se descarga por separado en lugar de incluirse en CallVault.</string>
     <string name="summary_model_resume">Reanudar la descarga</string>
     <string name="summary_model_resume_subtitle">%1$.1f GB de %2$.1f GB ya descargados</string>

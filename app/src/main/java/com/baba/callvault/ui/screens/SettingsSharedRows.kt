@@ -71,11 +71,12 @@ internal fun ExportImportRow(onExport: () -> Unit, onImport: () -> Unit) {
 }
 
 /**
- * The summariser's rows with the Settings-only "ask me first" switch. Shared by the classic screen's
- * Transcription & summaries section and the new screen's Summaries group.
+ * Where summaries are written (this phone or OpenRouter), then the summariser's rows with the Settings-only "ask me first"
+ * switch. Shared by the classic screen's Transcription & summaries section and the new screen's Summaries group.
  */
 @Composable
 internal fun SummarySettingsRows(preferences: AppPreferences, updateTrigger: Int, actions: SettingsActions) {
+    SummaryServiceRows(updateTrigger)
     SummaryRows(
         updateTrigger = updateTrigger,
         onDownload = { model, network -> actions.downloadSummaryModel(model, network) },

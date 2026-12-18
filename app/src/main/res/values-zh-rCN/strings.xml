@@ -660,6 +660,11 @@
     <string name="summary_model_failed_space">存储空间不足。请清理后重试。</string>
     <string name="summary_model_failed_verify">下载的文件已损坏并已丢弃。请重试。</string>
     <string name="summary_model_installed">已下载，可以使用</string>
+    <string name="summary_where_title">在哪里生成摘要</string>
+    <string name="summary_where_on_device">在这部手机上</string>
+    <string name="summary_where_openrouter">OpenRouter（你的密钥）</string>
+    <string name="summary_cloud_consent_title">要将通话转写文本发送到 OpenRouter 吗？</string>
+    <string name="summary_cloud_consent_body">为通话生成摘要时，其转写文本会连同你的密钥发送到 OpenRouter 和 %1$s 的提供方，摘要再传回这部手机。适用他们的隐私条款。</string>
     <string name="summary_model_licence">摘要功能使用 Google 的 Gemma 4，遵循 Apache 2.0 许可。它单独下载，并不包含在 CallVault 中。</string>
     <string name="summary_model_resume">继续下载</string>
     <string name="summary_model_resume_subtitle">已下载 %1$.1f GB，共 %2$.1f GB</string>

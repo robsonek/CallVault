@@ -606,6 +606,11 @@
     <string name="summary_model_download_subtitle">%1$.1f GB</string>
     <string name="summary_model_delete">Özetleyiciyi sil</string>
     <string name="summary_model_installed">İndirildi ve hazır</string>
+    <string name="summary_where_title">Nerede özetlensin</string>
+    <string name="summary_where_on_device">Bu telefonda</string>
+    <string name="summary_where_openrouter">OpenRouter (anahtarınız)</string>
+    <string name="summary_cloud_consent_title">Arama dökümleri OpenRouter hizmetine gönderilsin mi?</string>
+    <string name="summary_cloud_consent_body">Bir arama özetlenirken dökümü anahtarınızla OpenRouter hizmetine ve %1$s modelinin sağlayıcısına gönderilir, özet de bu telefona geri döner. Onların gizlilik koşulları geçerlidir.</string>
     <string name="summary_model_downloading">İndiriliyor… %1$d%%</string>
     <string name="summary_model_waiting">Wi-Fi bekleniyor</string>
     <!-- Asked when Download is tapped on mobile data. %1$s is the size as the download row shows it ("190 MB", "3.5 GB"). -->

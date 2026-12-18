@@ -704,6 +704,11 @@
     <string name="summary_model_failed_space">لا توجد مساحة كافية على الهاتف. يرجى تحرير بعض المساحة والمحاولة مجددًا.</string>
     <string name="summary_model_failed_verify">ملف التنزيل تالف وتم حذفه تلقائيًا. يرجى إعادة التنزيل.</string>
     <string name="summary_model_installed">مُنزَّل وجاهز للاستخدام</string>
+    <string name="summary_where_title">مكان التلخيص</string>
+    <string name="summary_where_on_device">على هذا الهاتف</string>
+    <string name="summary_where_openrouter">OpenRouter (مفتاحك)</string>
+    <string name="summary_cloud_consent_title">هل تريد إرسال نصوص المكالمات إلى OpenRouter؟</string>
+    <string name="summary_cloud_consent_body">عند تلخيص مكالمة، يُرسَل نصها مع مفتاحك إلى OpenRouter وإلى مزوّد %1$s، ويعود الملخص إلى هذا الهاتف. تنطبق شروط الخصوصية لديهما.</string>
     <string name="summary_model_licence">يعتمد نموذج التلخيص على Gemma 4 من Google، والمتاح بترخيص Apache 2.0 مفتوح المصدر. يتم تنزيله بشكل مستقل ومباشر.</string>
     <string name="summary_model_resume">استئناف التنزيل</string>
     <string name="summary_model_resume_subtitle">تم تنزيل %1$.1f جيجابايت من أصل %2$.1f جيجابايت</string>

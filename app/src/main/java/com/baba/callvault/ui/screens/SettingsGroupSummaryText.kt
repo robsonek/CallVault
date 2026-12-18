@@ -20,6 +20,8 @@ import com.baba.callvault.data.ModeCapability
 import com.baba.callvault.data.RetentionPeriod
 import com.baba.callvault.data.StorageTarget
 import com.baba.callvault.data.SyncScheduleMode
+import com.baba.callvault.data.settings.OpenRouterSettings
+import com.baba.callvault.data.settings.SummaryService
 import com.baba.callvault.ui.common.SyncScheduleLabels
 import com.baba.callvault.transcription.model.TranscriptionModel
 import com.baba.callvault.integrations.adb.AdbShell
@@ -82,8 +84,14 @@ internal fun groupSummaryText(
         val service = remember(updateTrigger) { preferences.getTranscriptionService() }
         val mode = remember(updateTrigger) { preferences.getTranscriptionMode() }
         // Off the main thread: with OpenRouter set up, readiness reads the key through the Keystore. Null until read.
-        val installed by produceState<Boolean?>(null, updateTrigger, expanded) {
-            value = withContext(Dispatchers.IO) { SummaryRouting.isReady(context) }
+        val summaries by produceState<Int?>(null, updateTrigger, expanded) {
+            value = withContext(Dispatchers.IO) {
+                when {
+                    OpenRouterSettings(context).summaryService == SummaryService.OPENROUTER -> R.string.summary_where_openrouter
+                    SummaryRouting.isReady(context) -> R.string.summary_model_installed
+                    else -> R.string.settings_summary_not_downloaded
+                }
+            }
         }
         joinSummary(
             listOf(
@@ -95,7 +103,7 @@ internal fun groupSummaryText(
                 },
                 sharedLanguageLabel(preferences, updateTrigger),
                 stringResource(TranscriptionLabels.titleOf(mode)),
-                installed?.let { stringResource(if (it) R.string.summary_model_installed else R.string.settings_summary_not_downloaded) },
+                summaries?.let { stringResource(it) },
             )
         )
     }

@@ -719,6 +719,11 @@
     <string name="summary_model_download_subtitle">%1$.1f GB</string>
     <string name="summary_model_delete">Delete the summariser</string>
     <string name="summary_model_installed">Downloaded and ready</string>
+    <string name="summary_where_title">Where to summarise</string>
+    <string name="summary_where_on_device">On this phone</string>
+    <string name="summary_where_openrouter">OpenRouter (your key)</string>
+    <string name="summary_cloud_consent_title">Send call transcripts to OpenRouter?</string>
+    <string name="summary_cloud_consent_body">When a call is summarised, its transcript is sent with your key to OpenRouter and to the provider of %1$s, and the summary comes back to this phone. Their privacy terms apply.</string>
     <string name="summary_model_downloading">Downloading… %1$d%%</string>
     <string name="summary_model_waiting">Waiting for Wi-Fi</string>
     <!-- Asked when Download is tapped on mobile data. %1$s is the size as the download row shows it ("190 MB", "3.5 GB"). -->

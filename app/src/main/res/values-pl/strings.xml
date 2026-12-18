@@ -686,6 +686,11 @@
     <string name="summary_model_failed_space">Za mało wolnego miejsca. Zwolnij trochę i spróbuj ponownie.</string>
     <string name="summary_model_failed_verify">Pobrany plik był uszkodzony i został odrzucony. Spróbuj ponownie.</string>
     <string name="summary_model_installed">Pobrany i gotowy</string>
+    <string name="summary_where_title">Gdzie tworzyć podsumowania</string>
+    <string name="summary_where_on_device">Na tym telefonie</string>
+    <string name="summary_where_openrouter">OpenRouter (twój klucz)</string>
+    <string name="summary_cloud_consent_title">Wysyłać transkrypcje rozmów do serwisu OpenRouter?</string>
+    <string name="summary_cloud_consent_body">Przy podsumowaniu rozmowy jej transkrypcja trafia razem z twoim kluczem do serwisu OpenRouter i do dostawcy modelu %1$s, a podsumowanie wraca na ten telefon. Obowiązują ich zasady prywatności.</string>
     <string name="summary_model_licence">Podsumowania tworzy Gemma 4 od Google, na licencji Apache 2.0. Model pobierany jest osobno, nie jest częścią CallVault.</string>
     <string name="summary_model_resume">Wznów pobieranie</string>
     <string name="summary_model_resume_subtitle">Pobrano %1$.1f GB z %2$.1f GB</string>

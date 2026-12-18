@@ -662,6 +662,11 @@
     <string name="summary_model_failed_space">Nicht genug freier Speicher. Schaffen Sie Platz und versuchen Sie es erneut.</string>
     <string name="summary_model_failed_verify">Der Download war beschädigt und wurde verworfen. Bitte erneut versuchen.</string>
     <string name="summary_model_installed">Heruntergeladen und bereit</string>
+    <string name="summary_where_title">Wo zusammenfassen</string>
+    <string name="summary_where_on_device">Auf diesem Telefon</string>
+    <string name="summary_where_openrouter">OpenRouter (Ihr Schlüssel)</string>
+    <string name="summary_cloud_consent_title">Transkripte von Anrufen an OpenRouter senden?</string>
+    <string name="summary_cloud_consent_body">Wenn ein Anruf zusammengefasst wird, wird sein Transkript mit Ihrem Schlüssel an OpenRouter und an den Anbieter von %1$s gesendet, und die Zusammenfassung kommt auf dieses Telefon zurück. Es gelten deren Datenschutzbestimmungen.</string>
     <string name="summary_model_licence">Der Zusammenfasser ist Googles Gemma 4, verwendet unter der Apache-2.0-Lizenz. Er wird separat heruntergeladen und ist nicht in CallVault enthalten.</string>
     <string name="summary_model_resume">Download fortsetzen</string>
     <string name="summary_model_resume_subtitle">%1$.1f GB von %2$.1f GB bereits heruntergeladen</string>

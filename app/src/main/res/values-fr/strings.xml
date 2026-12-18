@@ -662,6 +662,11 @@
     <string name="summary_model_failed_space">Espace insuffisant. Libérez de la place et réessayez.</string>
     <string name="summary_model_failed_verify">Le téléchargement était corrompu et a été supprimé. Réessayez.</string>
     <string name="summary_model_installed">Téléchargé et prêt</string>
+    <string name="summary_where_title">Où résumer</string>
+    <string name="summary_where_on_device">Sur ce téléphone</string>
+    <string name="summary_where_openrouter">OpenRouter (votre clé)</string>
+    <string name="summary_cloud_consent_title">Envoyer les transcriptions des appels à OpenRouter ?</string>
+    <string name="summary_cloud_consent_body">Quand un appel est résumé, sa transcription est envoyée avec votre clé à OpenRouter et au fournisseur de %1$s, et le résumé revient sur ce téléphone. Leurs règles de confidentialité s\'appliquent.</string>
     <string name="summary_model_licence">Le générateur de résumés est Gemma 4 de Google, utilisé sous licence Apache 2.0. Il est téléchargé séparément plutôt qu\'inclus dans CallVault.</string>
     <string name="summary_model_resume">Reprendre le téléchargement</string>
     <string name="summary_model_resume_subtitle">%1$.1f Go sur %2$.1f Go déjà téléchargés</string>

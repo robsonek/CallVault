@@ -755,6 +755,11 @@
     <string name="summary_model_failed_space">فضای آزاد کافی نیست. کمی فضا آزاد کنید و دوباره تلاش کنید.</string>
     <string name="summary_model_failed_verify">دانلود آسیب دیده بود و کنار گذاشته شد. دوباره تلاش کنید.</string>
     <string name="summary_model_installed">دانلود شد و آماده است</string>
+    <string name="summary_where_title">محل خلاصه‌سازی</string>
+    <string name="summary_where_on_device">روی همین گوشی</string>
+    <string name="summary_where_openrouter">OpenRouter (کلید شما)</string>
+    <string name="summary_cloud_consent_title">متن تماس‌ها به OpenRouter فرستاده شود؟</string>
+    <string name="summary_cloud_consent_body">وقتی تماسی خلاصه می‌شود، متن آن همراه با کلید شما به OpenRouter و به ارائه‌دهندهٔ %1$s فرستاده می‌شود و خلاصه به همین گوشی برمی‌گردد. شرایط حریم خصوصی آن‌ها اعمال می‌شود.</string>
     <string name="summary_model_licence">خلاصه‌ساز، Gemma 4 از Google است که تحت مجوز Apache 2.0 استفاده می‌شود. به‌جای گنجانده شدن در CallVault، جداگانه دانلود می‌شود.</string>
     <string name="summary_model_resume">ادامه دانلود</string>
     <string name="summary_model_resume_subtitle">%1$.1f گیگابایت از %2$.1f گیگابایت قبلاً دانلود شده</string>

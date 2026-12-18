@@ -816,6 +816,11 @@
     <string name="summary_model_failed_space">Δεν υπάρχει αρκετός ελεύθερος χώρος. Ελευθερώστε λίγο και δοκιμάστε ξανά.</string>
     <string name="summary_model_failed_verify">Η λήψη ήταν κατεστραμμένη και απορρίφθηκε. Δοκιμάστε ξανά.</string>
     <string name="summary_model_installed">Λήφθηκε και είναι έτοιμο</string>
+    <string name="summary_where_title">Πού γίνεται η περίληψη</string>
+    <string name="summary_where_on_device">Σε αυτό το τηλέφωνο</string>
+    <string name="summary_where_openrouter">OpenRouter (το κλειδί σας)</string>
+    <string name="summary_cloud_consent_title">Αποστολή απομαγνητοφωνήσεων κλήσεων στο OpenRouter;</string>
+    <string name="summary_cloud_consent_body">Όταν δημιουργείται περίληψη μιας κλήσης, η απομαγνητοφώνησή της στέλνεται με το κλειδί σας στο OpenRouter και στον πάροχο του %1$s, και η περίληψη επιστρέφει σε αυτό το τηλέφωνο. Ισχύουν οι όροι απορρήτου τους.</string>
     <string name="summary_model_licence">Ο συντάκτης περιλήψεων είναι το Gemma 4 της Google, που χρησιμοποιείται υπό την άδεια Apache 2.0. Λαμβάνεται ξεχωριστά αντί να περιλαμβάνεται στο CallVault.</string>
     <string name="summary_model_resume">Συνέχιση της λήψης</string>
     <string name="summary_model_resume_subtitle">%1$.1f GB από %2$.1f GB έχουν ήδη ληφθεί</string>

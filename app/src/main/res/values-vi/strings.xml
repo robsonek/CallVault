@@ -661,6 +661,11 @@
     <string name="summary_model_failed_space">Không đủ dung lượng trống. Hãy giải phóng bớt rồi thử lại.</string>
     <string name="summary_model_failed_verify">Bản tải xuống bị hỏng và đã bị bỏ. Hãy thử lại.</string>
     <string name="summary_model_installed">Đã tải và sẵn sàng</string>
+    <string name="summary_where_title">Tóm tắt ở đâu</string>
+    <string name="summary_where_on_device">Trên điện thoại này</string>
+    <string name="summary_where_openrouter">OpenRouter (khóa của bạn)</string>
+    <string name="summary_cloud_consent_title">Gửi bản chép lời cuộc gọi đến OpenRouter?</string>
+    <string name="summary_cloud_consent_body">Khi tóm tắt một cuộc gọi, bản chép lời của nó được gửi kèm khóa của bạn đến OpenRouter và nhà cung cấp của %1$s, và bản tóm tắt được trả về điện thoại này. Áp dụng điều khoản quyền riêng tư của họ.</string>
     <string name="summary_model_licence">Trình tóm tắt là Gemma 4 của Google, dùng theo giấy phép Apache 2.0. Nó được tải riêng chứ không đi kèm CallVault.</string>
     <string name="summary_model_resume">Tiếp tục tải xuống</string>
     <string name="summary_model_resume_subtitle">Đã tải %1$.1f GB trong %2$.1f GB</string>

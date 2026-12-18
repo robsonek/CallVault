@@ -684,6 +684,11 @@
     <string name="summary_model_failed_space">Недостаточно места. Освободите его и попробуйте снова.</string>
     <string name="summary_model_failed_verify">Загрузка повреждена и удалена. Попробуйте снова.</string>
     <string name="summary_model_installed">Скачан и готов</string>
+    <string name="summary_where_title">Где создавать сводки</string>
+    <string name="summary_where_on_device">На этом телефоне</string>
+    <string name="summary_where_openrouter">OpenRouter (ваш ключ)</string>
+    <string name="summary_cloud_consent_title">Отправлять расшифровки звонков в OpenRouter?</string>
+    <string name="summary_cloud_consent_body">При создании сводки звонка его расшифровка отправляется с вашим ключом в OpenRouter и поставщику модели %1$s, а сводка возвращается на этот телефон. Действуют их правила конфиденциальности.</string>
     <string name="summary_model_licence">Краткие пересказы создаёт Gemma 4 от Google по лицензии Apache 2.0. Модель загружается отдельно и не входит в состав CallVault.</string>
     <string name="summary_model_resume">Продолжить скачивание</string>
     <string name="summary_model_resume_subtitle">Скачано %1$.1f ГБ из %2$.1f ГБ</string>
