@@ -12,7 +12,10 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.baba.callvault.data.AppPreferences
 import com.baba.callvault.data.settings.OpenRouterSettings
+import com.baba.callvault.summary.CloudSummaryRequest
 import java.io.IOException
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -69,14 +72,70 @@ class OpenRouterCatalogTest {
     @Test
     fun `summary keeps text models with structured outputs and drops batch variants`() {
         val ids = OpenRouterCatalog.parse(OpenRouterCatalog.Kind.SUMMARY, chat).map { it.id }
-        assertEquals(setOf("anthropic/claude-haiku-5.5", "mistralai/mistral-5-flash"), ids.toSet())
+        assertEquals(setOf("anthropic/claude-haiku-5.5", "mistralai/mistral-5-flash", "qwen/qwen-4-plus"), ids.toSet())
+    }
+
+    @Test
+    fun `summary drops a model whose output cap is under the cloud floor`() {
+        val ids = OpenRouterCatalog.parse(OpenRouterCatalog.Kind.SUMMARY, chat).map { it.id }
+        assertFalse("max_completion_tokens 4096", "openai/gpt-5-nano-small-out" in ids)
+    }
+
+    @Test
+    fun `summary drops a model whose context is too short for a cloud chunk`() {
+        val ids = OpenRouterCatalog.parse(OpenRouterCatalog.Kind.SUMMARY, chat).map { it.id }
+        assertFalse("context_length 32768", "meta-llama/llama-5-8b-short" in ids)
+    }
+
+    @Test
+    fun `summary keeps a model with no stated output cap`() {
+        val ids = OpenRouterCatalog.parse(OpenRouterCatalog.Kind.SUMMARY, chat).map { it.id }
+        assertTrue("max_completion_tokens null", "qwen/qwen-4-plus" in ids)
+        assertTrue("no top_provider at all", "mistralai/mistral-5-flash" in ids)
+    }
+
+    @Test
+    fun `the output cap and the context are compared at their floors`() {
+        fun model(id: String, context: Int, cap: Int) = JSONObject()
+            .put("id", id)
+            .put("context_length", context)
+            .put("top_provider", JSONObject().put("max_completion_tokens", cap))
+            .put("architecture", JSONObject().put("input_modalities", JSONArray().put("text")).put("output_modalities", JSONArray().put("text")))
+            .put("supported_parameters", JSONArray().put("structured_outputs"))
+        val floor = CloudSummaryRequest.CLOUD_MIN_TOKENS
+        val context = OpenRouterCatalog.MIN_CONTEXT_TOKENS
+        val list = JSONObject().put(
+            "data",
+            JSONArray()
+                .put(model("at/floor", context, floor))
+                .put(model("under/cap", context, floor - 1))
+                .put(model("under/context", context - 1, floor)),
+        ).toString()
+        assertEquals(listOf("at/floor"), OpenRouterCatalog.parse(OpenRouterCatalog.Kind.SUMMARY, list).map { it.id })
+    }
+
+    @Test
+    fun `a model listed twice is offered once`() {
+        // The picker keys its rows by id: a repeated id would crash it.
+        val chatTwice = JSONObject(chat).getJSONArray("data").let { rows ->
+            JSONArray().apply { repeat(2) { for (i in 0 until rows.length()) put(rows.get(i)) } }
+        }.toString()
+        val summary = OpenRouterCatalog.parse(OpenRouterCatalog.Kind.SUMMARY, chatTwice).map { it.id }
+        assertEquals(summary.distinct(), summary)
+        assertEquals(3, summary.size)
+        val transcriptionTwice = JSONObject(transcription).getJSONArray("data").let { rows ->
+            JSONArray().apply { repeat(2) { for (i in 0 until rows.length()) put(rows.get(i)) } }
+        }.toString()
+        val heard = OpenRouterCatalog.parse(OpenRouterCatalog.Kind.TRANSCRIPTION, transcriptionTwice).map { it.id }
+        assertEquals(heard.distinct(), heard)
+        assertEquals(2, heard.size)
     }
 
     @Test
     fun `lists are sorted by name`() {
         val names = OpenRouterCatalog.parse(OpenRouterCatalog.Kind.SUMMARY, chat).map { it.name }
         assertEquals(names.sortedBy { it.lowercase() }, names)
-        assertEquals(2, names.size)
+        assertEquals(3, names.size)
     }
 
     @Test

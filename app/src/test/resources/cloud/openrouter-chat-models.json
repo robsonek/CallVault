@@ -3,6 +3,12 @@
   {
    "id": "anthropic/claude-haiku-5.5",
    "name": "Anthropic: Claude Haiku 5.5",
+   "context_length": 200000,
+   "top_provider": {
+    "context_length": 200000,
+    "max_completion_tokens": 64000,
+    "is_moderated": true
+   },
    "architecture": {
     "input_modalities": [
      "text",
@@ -21,6 +27,7 @@
   {
    "id": "mistralai/mistral-5-flash",
    "name": "Mistral: Mistral 5 Flash",
+   "context_length": 131072,
    "architecture": {
     "input_modalities": [
      "text",
@@ -103,6 +110,74 @@
    "supported_parameters": [
     "temperature",
     "structured_outputs"
+   ]
+  },
+  {
+   "id": "openai/gpt-5-nano-small-out",
+   "name": "OpenAI: GPT-5 Nano (small output)",
+   "context_length": 400000,
+   "top_provider": {
+    "context_length": 400000,
+    "max_completion_tokens": 4096,
+    "is_moderated": true
+   },
+   "architecture": {
+    "input_modalities": [
+     "text"
+    ],
+    "output_modalities": [
+     "text"
+    ]
+   },
+   "supported_parameters": [
+    "max_tokens",
+    "structured_outputs",
+    "response_format"
+   ]
+  },
+  {
+   "id": "meta-llama/llama-5-8b-short",
+   "name": "Meta: Llama 5 8B (short context)",
+   "context_length": 32768,
+   "top_provider": {
+    "context_length": 32768,
+    "max_completion_tokens": null,
+    "is_moderated": false
+   },
+   "architecture": {
+    "input_modalities": [
+     "text"
+    ],
+    "output_modalities": [
+     "text"
+    ]
+   },
+   "supported_parameters": [
+    "max_tokens",
+    "structured_outputs",
+    "response_format"
+   ]
+  },
+  {
+   "id": "qwen/qwen-4-plus",
+   "name": "Qwen: Qwen 4 Plus",
+   "context_length": 131072,
+   "top_provider": {
+    "context_length": 131072,
+    "max_completion_tokens": null,
+    "is_moderated": false
+   },
+   "architecture": {
+    "input_modalities": [
+     "text"
+    ],
+    "output_modalities": [
+     "text"
+    ]
+   },
+   "supported_parameters": [
+    "structured_outputs",
+    "response_format"
    ]
   }
  ]

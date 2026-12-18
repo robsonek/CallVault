@@ -9,6 +9,8 @@
 package com.baba.callvault.transcription.cloud
 
 import com.baba.callvault.data.settings.OpenRouterSettings
+import com.baba.callvault.summary.CloudSummaryRequest
+import com.baba.callvault.summary.SummaryRouting
 import java.io.IOException
 import org.json.JSONArray
 import org.json.JSONException
@@ -19,12 +21,21 @@ data class OpenRouterModel(val id: String, val name: String)
 /** The models OpenRouter offers for the two jobs the app sends there: transcription and summaries. */
 object OpenRouterCatalog {
 
+    /**
+     * The shortest context a summary model may have (ruling R17, 2026-12-18): a pass sends a chunk of up to
+     * [SummaryRouting.CLOUD_CHUNK_CHARS] characters with its prompt, and asks for at least [CloudSummaryRequest.CLOUD_MIN_TOKENS] back.
+     */
+    const val MIN_CONTEXT_TOKENS = 48_000
+
     enum class Kind(val url: String) {
         TRANSCRIPTION("https://openrouter.ai/api/v1/audio/transcriptions/models"),
         SUMMARY("https://openrouter.ai/api/v1/models"),
     }
 
-    /** The models of [json] that suit [kind], sorted by name. Throws [JSONException] when [json] is not a model list. */
+    /**
+     * The models of [json] that suit [kind], each id once (the picker keys its rows by id), sorted by name. Throws
+     * [JSONException] when [json] is not a model list.
+     */
     fun parse(kind: Kind, json: String): List<OpenRouterModel> {
         val trimmed = json.trim()
         val array = if (trimmed.startsWith("[")) JSONArray(trimmed) else JSONObject(trimmed).getJSONArray("data")
@@ -38,7 +49,7 @@ object OpenRouterCatalog {
             }
             if (suits) models += OpenRouterModel(id, item.optString("name").ifBlank { id })
         }
-        return models.sortedBy { it.name.lowercase() }
+        return models.distinctBy { it.id }.sortedBy { it.name.lowercase() }
     }
 
     private fun returnsTimings(item: JSONObject): Boolean {
@@ -54,12 +65,21 @@ object OpenRouterCatalog {
         return false
     }
 
+    /**
+     * A text-to-text model with structured outputs that the summary request can use: its output cap (when it states one) at least
+     * the [CloudSummaryRequest.CLOUD_MIN_TOKENS] every pass asks for, and a context of at least [MIN_CONTEXT_TOKENS]. No rule on
+     * `max_tokens` in `supported_parameters`: models that do not list it still accept it (measured 2026-12-18, ruling R17).
+     */
     private fun summarises(item: JSONObject, id: String): Boolean {
         if (id.endsWith(":batch") || id.startsWith("~")) return false
         val architecture = item.optJSONObject("architecture") ?: return false
+        val outputCap = item.optJSONObject("top_provider")?.takeUnless { it.isNull("max_completion_tokens") }
+            ?.optLong("max_completion_tokens", Long.MAX_VALUE) ?: Long.MAX_VALUE
         return "text" in architecture.optJSONArray("input_modalities").strings() &&
             architecture.optJSONArray("output_modalities").strings() == listOf("text") &&
-            "structured_outputs" in item.optJSONArray("supported_parameters").strings()
+            "structured_outputs" in item.optJSONArray("supported_parameters").strings() &&
+            outputCap >= CloudSummaryRequest.CLOUD_MIN_TOKENS &&
+            item.optLong("context_length", 0L) >= MIN_CONTEXT_TOKENS
     }
 
     private fun JSONArray?.strings(): List<String> = if (this == null) emptyList() else List(length()) { optString(it) }
