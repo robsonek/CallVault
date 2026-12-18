@@ -46,6 +46,28 @@ class VerboseJsonWordsTest {
     }
 
     @Test
+    fun `a silent pass with only an empty words key is silence, not a refusal`() {
+        // The shape the Settings Test button reports as WORKS; one silent pass of a long call must not fail the whole transcription.
+        assertEquals(emptyList<Any>(), VerboseJsonParser.segments("""{"text":"","words":[]}""", "OpenRouter"))
+    }
+
+    @Test
+    fun `text with an empty words key and no segments is still refused`() {
+        assertNoSegments("""{"text":"hi","words":[]}""")
+    }
+
+    @Test
+    fun `a reply with neither timing key is still refused, even when silent`() {
+        assertNoSegments("""{"text":""}""")
+        assertNoSegments("""{"text":"hello there"}""")
+    }
+
+    private fun assertNoSegments(body: String) {
+        val error = runCatching { VerboseJsonParser.segments(body, "OpenRouter") }.exceptionOrNull()
+        assertEquals(body, CloudError.Kind.NO_SEGMENTS, (error as? CloudError)?.kind)
+    }
+
+    @Test
     fun `words alone without segments still give lines`() {
         val body = """{"text":"a b","words":[{"word":"a","start":0,"end":1},{"word":"b","start":3,"end":4}]}"""
         val lines = VerboseJsonParser.segments(body, "OpenRouter")

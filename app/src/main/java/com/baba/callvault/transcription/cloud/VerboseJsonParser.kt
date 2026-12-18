@@ -86,8 +86,8 @@ object VerboseJsonParser {
      * With words present, the words build the lines when there are no segments, only one (Scribe answers a
      * whole request as one segment, of any length) or any segment longer than [COARSE_SEGMENT_MS].
      *
-     * @throws CloudError NO_SEGMENTS when there are words but no timed segments for them.
-     *   Silence (no words at all) is an empty list, not an error.
+     * @throws CloudError NO_SEGMENTS when there is text but no timed line for it, or no `segments` or `words` key at all.
+     *   Silence (no text, and an empty `segments` or `words` array) is an empty list, not an error.
      */
     fun segments(body: String, service: String): List<TranscriptSegment> {
         val result = try {
@@ -99,7 +99,8 @@ object VerboseJsonParser {
         val coarse = result.segments.size <= 1 || result.segments.any { it.endMs - it.startMs > COARSE_SEGMENT_MS }
         if (result.words.isNotEmpty() && coarse) return WordLines.split(result.words)
         if (result.segments.isNotEmpty()) return result.segments
-        if (!result.hasSegmentsField || result.text.isNotEmpty()) throw CloudError.noSegments(service)
+        // Silence is either timing key, empty, with no text: what the Test button reports as working (hasWordsField).
+        if ((!result.hasSegmentsField && !result.hasWordsField) || result.text.isNotEmpty()) throw CloudError.noSegments(service)
         return emptyList()
     }
 }
